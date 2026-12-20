@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, X } from 'lucide-react';
+import { track } from '@vercel/analytics';
 import { LinkButton, buttonClasses } from '../ui';
 
 const comunidades = [
@@ -46,7 +47,10 @@ function ComunidadeButton() {
   return (
     <>
       <button
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          track('entrar_comunidade');
+          setOpen(true);
+        }}
         className={`${buttonClasses('primary', 'lg')} w-full sm:w-auto`}
       >
         Entrar na Comunidade
@@ -87,7 +91,10 @@ function ComunidadeButton() {
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => setOpen(false)}
+                  onClick={() => {
+                    track('entrar_comunidade_canal', { canal: label });
+                    setOpen(false);
+                  }}
                   className="group flex h-14 items-center gap-3 rounded-control border border-line px-3 text-fg transition-colors hover:border-line-strong hover:bg-raised"
                 >
                   <span className="grid h-8 w-8 place-items-center rounded-tag bg-raised text-fg-2 transition-colors group-hover:bg-canvas group-hover:text-fg">
