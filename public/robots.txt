@@ -1,0 +1,6 @@
+# Cafe Bugado - https://cafebugado.com.br
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://cafebugado.com.br/sitemap.xml
