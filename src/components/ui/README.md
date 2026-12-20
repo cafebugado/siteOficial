@@ -4,7 +4,7 @@ Componentes e classes reutilizáveis da interface. As regras visuais completas (
 
 ## Importação
 
-O projeto não tem alias `@/` para componentes (só existe `@/tokens`). Importe pelo caminho relativo:
+O projeto não tem alias `@/`. Importe pelo caminho relativo:
 
 ```tsx
 // em src/pages/
@@ -24,7 +24,7 @@ import UpdateProfileModal from '../components/ui/UpdateProfileModal';
 | [styles.ts](styles.ts) | `buttonClasses`, `fieldClasses`, `labelClasses`, `fieldErrorClasses` | Classes de botão e de campo usadas em todas as telas |
 | [Button.tsx](Button.tsx) | `Button` | Botão com variantes, tamanhos e estado de carregamento |
 | [LinkButton.tsx](LinkButton.tsx) | `LinkButton` | Link `<a>` com aparência de botão |
-| [BrandIcons.tsx](BrandIcons.tsx) | `Github`, `Linkedin`, `Instagram`, `Twitter` | Ícones de marca que a lucide-react 1 removeu; mesmo desenho e mesmas props dos ícones do Lucide. Importe direto do arquivo |
+| [BrandIcons.tsx](BrandIcons.tsx) | `Github`, `Linkedin`, `Instagram` | Ícones de marca que a lucide-react 1 removeu; mesmo desenho e mesmas props dos ícones do Lucide. Importe direto do arquivo |
 | [ContactModal.tsx](ContactModal.tsx) | `ContactModal` | Formulário de contato em modal (aberto pelo rodapé) |
 | [UpdateProfileModal.tsx](UpdateProfileModal.tsx) | `UpdateProfileModal` (default) | Pedido de atualização de perfil em três passos (página da comunidade) |
 | [index.ts](index.ts) | tudo acima, menos `UpdateProfileModal` | Ponto de importação |
@@ -146,8 +146,6 @@ Três passos: identificação (nome e email), escolha dos campos e novos valores
 ## Card de membro (`MemberCard`)
 
 O `MemberCard` não fica nesta pasta e não é exportado. É uma função local de [CommunityPage.tsx](../../pages/CommunityPage.tsx), usada só na grade de `/comunidade`. O visual completo está no [STYLE_GUIDE.md](../../../STYLE_GUIDE.md#página-da-comunidade).
-
-> Não confunda com o `MemberCard` de [components/home/Community.tsx](../home/Community.tsx): esse é antigo, não está em nenhuma rota e usa os tokens visuais anteriores.
 
 ```tsx
 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

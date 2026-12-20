@@ -50,6 +50,7 @@ src/
 │   │   └── ThemeToggle.tsx    # Alternância entre tema claro e escuro
 │   └── ui/
 │       ├── styles.ts          # Classes compartilhadas de botão e campo
+│       ├── BrandIcons.tsx     # Ícones de GitHub, LinkedIn e Instagram (fora da lucide-react 1)
 │       ├── Button.tsx
 │       ├── LinkButton.tsx
 │       ├── ContactModal.tsx
@@ -71,8 +72,6 @@ src/
 └── main.tsx                   # Entry point + definição das rotas
 tailwind.config.js             # Tokens visuais (cores, tipografia, raios, sombras, easing)
 ```
-
-Alguns arquivos em `src/pages/` e `src/components/home/` não estão ligados a nenhuma rota. A lista está em [ROTAS.md](ROTAS.md#arquivos-fora-das-rotas).
 
 ---
 

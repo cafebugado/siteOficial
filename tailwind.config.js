@@ -42,50 +42,9 @@ export default {
           violet: '#B9A2FB',
           red: '#F08A80',
         },
-
-        // Legado — mantidos para componentes fora das rotas
-        cb: {
-          purple: '#8B5CF6',
-          'purple-dark': '#6D28D9',
-          'purple-deep': '#4C1D95',
-          'white-soft': '#F8F8FA',
-          white: '#FFFFFF',
-          'gray-light': '#E7E7EB',
-          gray: '#C4C4C9',
-          'gray-dark': '#3A3A3F',
-          'black-soft': '#1A1A1D',
-          pink: '#F472B6',
-          blue: '#60A5FA',
-          green: '#34D399',
-          red: '#EF4444',
-        },
-        badge: {
-          'green-text': '#059669',
-          'red-text': '#B91C1C',
-        },
-        border: {
-          'dark-subtle': '#26262C',
-        },
-        light: {
-          bg: '#F8F8FA',
-          card: '#FFFFFF',
-          text: '#1A1A1D',
-          action: '#8B5CF6',
-        },
-        dark: {
-          bg: '#0F0F12',
-          card: '#18181C',
-          text: '#F5F5F7',
-          action: '#6D28D9',
-        },
-      },
-      backgroundImage: {
-        'gradient-primary': 'linear-gradient(135deg, #8B5CF6, #6D28D9)',
-        'gradient-deep': 'linear-gradient(135deg, #6D28D9, #4C1D95)',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
-        heading: ['Inter', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       fontSize: {
