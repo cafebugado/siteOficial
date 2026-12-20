@@ -150,7 +150,7 @@ Os itens vêm do array `navItems` em [Header.tsx](src/components/layout/Header.t
 
 ## Adicionando uma rota
 
-1. Crie a página em `src/pages/NomeDaPagina.tsx`. Siga o padrão de página do [STYLE_GUIDE.md](STYLE_GUIDE.md#cabeçalho-de-página): contêiner `max-w-site`, cabeçalho com `cursor-mark` e respiros `pt-28 md:pt-32 pb-20 md:pb-24`.
+1. Crie a página em `src/pages/NomeDaPagina.tsx`. Siga o padrão de página do [STYLE_GUIDE.md](STYLE_GUIDE.md#cabeçalho-de-página): contêiner `max-w-site`, cabeçalho com `cursor-mark` e respiros `pt-28 md:pt-32 pb-20 md:pb-24`. Use as classes e os tokens do Tailwind 4: não existe `tailwind.config.js`, e um token novo (cor, raio, sombra) entra no `@theme` de [src/index.css](src/index.css), como explica a seção [Tailwind 4](STYLE_GUIDE.md#tailwind-4) do STYLE_GUIDE.
 2. Em [src/main.tsx](src/main.tsx), crie a rota e inclua-a em `rootRoute.addChildren([...])`:
 
 ```tsx
