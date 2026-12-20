@@ -12,11 +12,12 @@ Referência visual do site oficial. Os valores aqui são os que estão no códig
 6. [Ícones](#ícones)
 7. [Componentes](#componentes)
 8. [Estados de tela](#estados-de-tela)
-9. [Movimento](#movimento)
-10. [Acessibilidade](#acessibilidade)
-11. [Texto da interface](#texto-da-interface)
-12. [Responsividade](#responsividade)
-13. [Evite](#evite)
+9. [Página da comunidade](#página-da-comunidade)
+10. [Movimento](#movimento)
+11. [Acessibilidade](#acessibilidade)
+12. [Texto da interface](#texto-da-interface)
+13. [Responsividade](#responsividade)
+14. [Evite](#evite)
 
 ---
 
@@ -273,7 +274,7 @@ import { fieldClasses, labelClasses, fieldErrorClasses } from '../components/ui'
 - Hover só muda a borda. Sem deslocamento, sem zoom na imagem, sem brilho.
 - Divisória interna: `border-t border-line pt-3` (ou `pt-4`).
 - Card de evento: imagem `h-44` com `border-b`, tags, título `text-base font-medium` com `line-clamp-2`, metadados em `text-sm text-fg-2` com ícones de 16px `text-fg-3` alinhados numa coluna, CTA "Ver evento" em `text-accent-ink`.
-- Card de membro: avatar 48px, nome, local em `text-meta`, pares rótulo/valor (`text-meta text-fg-3` sobre `text-sm text-fg`), e a linha de redes só quando existe alguma.
+- Card de membro: veja [Página da comunidade](#página-da-comunidade).
 
 ### Tags e selos
 
@@ -335,6 +336,105 @@ Janela `rounded-panel border-espresso-line bg-espresso`, barra de título `h-10`
 | Erro de campo | Borda `negative` e mensagem `text-meta text-negative` abaixo do campo, mais o toast do Sonner. |
 
 Falha de carregamento e lista vazia são estados diferentes. Nunca mostre "Nenhum membro encontrado" quando a consulta falhou.
+
+## Página da comunidade
+
+Padrões visuais de `/comunidade` ([CommunityPage.tsx](src/pages/CommunityPage.tsx)) e `/comunidade/$id` ([MemberProfile.tsx](src/pages/MemberProfile.tsx)). Dados, regras e estados estão no [ROTAS.md](ROTAS.md#página-da-comunidade).
+
+Aqui, a riqueza visual vem dos avatares reais dos membros. Não há ilustração, gradiente nem cor por área ou nível: todos os membros têm o mesmo peso na tela.
+
+### Lista (`/comunidade`)
+
+**Cabeçalho:** segue o [cabeçalho de página](#cabeçalho-de-página) na versão com ações.
+- Título "Nossa comunidade" com `cursor-mark` e descrição em `text-large text-fg-2`.
+- Contador "N membros cadastrados" em `font-mono text-meta tabular-nums text-fg-3`, só a partir de 50 membros.
+- À direita, dois botões `md`: "Quero fazer parte da comunidade" (`primary`, link externo) e "Atualizar meu perfil" (`outline`, abre o modal). No celular ficam empilhados; a partir de `sm`, lado a lado.
+
+**Busca e filtros** (só a partir de 50 membros), em `mb-8 space-y-3`:
+
+```tsx
+// Busca com ícone dentro do campo
+<div className="relative flex-1">
+  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-3" strokeWidth={1.75} />
+  <input aria-label="Buscar membros" className={`${fieldClasses()} pl-10`} />
+</div>
+
+// Botão "Filtros": secondary md; aberto ou com filtro ativo, borda e texto em accent-ink
+<button aria-expanded={showFilters} className={`${buttonClasses('secondary', 'md')} ${ativo ? '!border-accent-ink/40 !text-accent-ink' : ''}`}>
+  <Filter className="h-4 w-4" strokeWidth={1.75} />
+  Filtros
+  {temFiltro && <span className="h-1.5 w-1.5 rounded-full bg-accent-ink" aria-label="filtros ativos" />}
+</button>
+```
+
+- O painel de filtros é um card `rounded-card border border-line bg-surface p-4 animate-rise` com dois `select` (`min-w-[200px] flex-1`), cada um com rótulo visível (`labelClasses`, `htmlFor`).
+- "Limpar filtros" aparece no fim do painel como botão `ghost md`, só quando há filtro ativo.
+
+**Grade:** `grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4`. O esqueleto de carregamento usa a mesma grade, com 8 cards `h-64`.
+
+**Card do membro:**
+
+```tsx
+<Link
+  to="/comunidade/$id"
+  params={{ id: member.id }}
+  className="flex h-full flex-col rounded-card border border-line bg-surface p-5 shadow-soft transition-colors hover:border-line-strong dark:shadow-none"
+>
+  {/* avatar 48px + nome text-body font-medium truncate + local text-meta text-fg-3 com MapPin 12px */}
+  {/* pares rótulo/valor: text-meta text-fg-3 sobre text-sm text-fg, em flex-col gap-3 */}
+  {/* redes: -mx-1.5 mt-auto border-t border-line pt-3 */}
+</Link>
+```
+
+- **Ordem dos dados:** cargo atual, área de interesse, nível de experiência, disponibilidade. Os campos vazios não aparecem; não mostre "—" nem rótulo sem valor.
+- **Redes:** botões só de ícone, 32px (`h-8 w-8 rounded-control text-fg-3 hover:bg-raised hover:text-fg`), ícones de 18px, cada um com `aria-label` ("LinkedIn de {nome}"). Usam `stopPropagation` para não abrir o perfil. A linha inteira só existe quando o membro tem pelo menos uma rede, e o `mt-auto` a prende no pé do card para alinhar os cards da mesma linha.
+- **Hover:** só a borda muda, como nos outros cards.
+
+**Avatar:**
+
+| Onde | Tamanho | Classes |
+|---|---|---|
+| Card | 48px | `h-12 w-12 rounded-full border border-line bg-raised object-cover` |
+| Perfil | 96px | `h-24 w-24 rounded-full border-4 border-surface bg-raised object-cover` |
+
+- A foto vem do GitHub. Sem GitHub, ou se a imagem falhar (`onError`), aparecem as iniciais (até 2 letras) em `text-fg-2 font-medium` sobre o mesmo círculo `bg-raised`, com `text-base` no card e `text-2xl` no perfil.
+- Sem cor por pessoa, sem gradiente, sem anel colorido. O `alt` é o nome do membro.
+
+### Perfil (`/comunidade/$id`)
+
+Coluna de leitura `max-w-3xl`, com respiro `pt-24 md:pt-28 pb-20 md:pb-24`. De cima para baixo:
+
+1. **Voltar:** link "Voltar para a comunidade" com `ArrowLeft` de 16px, `h-9 text-sm text-fg-2 hover:text-fg`, `mb-6`.
+2. **Painel do perfil:** `rounded-panel border border-line bg-surface shadow-soft dark:shadow-none animate-rise overflow-hidden`.
+   - Faixa superior `h-24 border-b border-line bg-raised`, lisa: sem imagem nem gradiente.
+   - Avatar de 96px subindo sobre a faixa (`-mt-12`), com `border-4 border-surface` para "recortar" a faixa.
+   - Nome em `text-h2 md:text-[32px] md:leading-[40px]` com `cursor-mark`. Cargo e local em `text-body text-fg-2`, com ícones de 16px `text-fg-3` (`Briefcase`, `MapPin`).
+   - Selo de disponibilidade à direita a partir de `sm` (embaixo do nome no celular).
+   - Redes como botões `secondary sm` com ícone e nome ("LinkedIn", "GitHub", "WhatsApp", "Portfólio" + `ExternalLink` de 14px), em `mt-6 border-t border-line pt-6`.
+3. **Sobre:** card `rounded-card p-6`, título `text-sm font-medium text-fg-3`, texto `text-body leading-7 text-fg` com `whitespace-pre-line` para respeitar as quebras do membro. Só aparece quando há texto.
+4. **Informações profissionais:** card `rounded-card p-6` com grade `grid-cols-1 gap-3 sm:grid-cols-2` de blocos `rounded-control border border-line bg-canvas p-4`: rótulo `text-meta text-fg-3` sobre valor `text-body font-medium text-fg`.
+
+**Selo de disponibilidade:** a única cor do perfil fora do roxo, e sempre semântica.
+
+| Valor | Classes |
+|---|---|
+| Disponível para trabalho | `bg-positive/10 text-positive` |
+| Aberto a oportunidades | `bg-warning/10 text-warning` |
+| Qualquer outro | `bg-raised text-fg-2` |
+
+Base: `rounded-tag px-2.5 py-1 text-sm font-medium whitespace-nowrap`.
+
+**Estados:**
+- Carregando: esqueleto no formato da página (barra `h-9` do voltar, painel `h-64 rounded-panel`, quatro blocos `h-[74px]`), com `aria-busy="true"`.
+- Não encontrado: centralizado, ícone `UserX` de 32px `text-fg-3`, "Membro não encontrado" em `text-h3` e botão `outline md` "Voltar para a comunidade".
+
+### Modal "Atualizar meu perfil"
+
+Segue o padrão de [modais](#modais), com três passos indicados por barras `h-1` (atual `bg-accent-ink`, concluídas `bg-accent-ink/40`, futuras `bg-raised`).
+- O subtítulo muda a cada passo: "Informe seus dados de contato", "Escolha o que deseja alterar", "Informe os novos valores".
+- A partir do segundo passo, há um botão de voltar no cabeçalho.
+- Os campos usam `fieldClasses` e `labelClasses`. Erros aparecem em `fieldErrorClasses` e no toast.
+- O botão de avanço mostra quantos campos foram escolhidos ("Continuar (2 campos)").
 
 ## Movimento
 
