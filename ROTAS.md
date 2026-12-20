@@ -148,6 +148,17 @@ Os itens vêm do array `navItems` em [Header.tsx](src/components/layout/Header.t
 | `/comunidade` → "Quero fazer parte da comunidade" | `https://talentos.cafebugado.com.br/` |
 | Rodapé e `/contato` | Redes sociais, e-mail e WhatsApp da comunidade |
 
+## Rotas em produção
+
+O caminho de `dev` até `prod` (PR, aprovação e merge commit) está no README, em [Subida para produção](README.md#subida-para-produção). O que muda para as rotas:
+
+- **`dev` e `prod` usam a mesma configuração.** As duas branches têm o mesmo `vercel.json`. Uma rota que funciona no preview de `dev` funciona igual em `cafebugado.com.br`.
+- **Toda rota responde HTTP 200.** O `vercel.json` entrega o `index.html` para qualquer caminho que não seja arquivo, inclusive os que caem na 404. A página "não encontrada" é desenhada pelo roteador no navegador, sem status 404 do servidor.
+- **`/api/contact` é exceção.** É a função serverless do formulário de contato ([api/contact.js](api/contact.js)). A Vercel a atende no passo `"handle": "filesystem"`, antes da regra que manda tudo para o `index.html`, então ela não passa pelo roteador. Só aceita `POST`.
+- **Arquivo inexistente também recebe o `index.html`.** Um caminho como `/assets/arquivo-antigo.js` responde HTML com status 200, e não 404.
+
+Depois de cada subida, abra direto pelo endereço (sem navegar pelo menu) as rotas que mudaram em https://cafebugado.com.br, incluindo uma de membro (`/comunidade/{id}`) e um caminho inexistente, para conferir a 404.
+
 ## Adicionando uma rota
 
 1. Crie a página em `src/pages/NomeDaPagina.tsx`. Siga o padrão de página do [STYLE_GUIDE.md](STYLE_GUIDE.md#cabeçalho-de-página): contêiner `max-w-site`, cabeçalho com `cursor-mark` e respiros `pt-28 md:pt-32 pb-20 md:pb-24`. Use as classes e os tokens do Tailwind 4: não existe `tailwind.config.js`, e um token novo (cor, raio, sombra) entra no `@theme` de [src/index.css](src/index.css), como explica a seção [Tailwind 4](STYLE_GUIDE.md#tailwind-4) do STYLE_GUIDE.
@@ -174,6 +185,7 @@ const routeTree = rootRoute.addChildren([
 ```
 
 4. Se o item também aparece no rodapé como "Em breve", troque `href: null` pela rota em [Footer.tsx](src/components/layout/Footer.tsx).
+5. Atualize a tabela de [Rotas](#rotas) deste arquivo. No preview do PR, abra a rota nova direto pelo endereço e recarregue a página: ela deve abrir, e não cair na 404. Depois da subida para `prod`, repita em https://cafebugado.com.br.
 
 ---
 
