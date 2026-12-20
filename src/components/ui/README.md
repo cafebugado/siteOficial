@@ -26,7 +26,8 @@ import UpdateProfileModal from '../components/ui/UpdateProfileModal';
 | [BrandIcons.tsx](BrandIcons.tsx) | `Github`, `Linkedin`, `Instagram` | Ícones de marca que a lucide-react 1 removeu; mesmo desenho e mesmas props dos ícones do Lucide. Importe direto do arquivo |
 | [ContactModal.tsx](ContactModal.tsx) | `ContactModal` | Formulário de contato em modal (aberto pelo rodapé) |
 | [UpdateProfileModal.tsx](UpdateProfileModal.tsx) | `UpdateProfileModal` (default) | Pedido de atualização de perfil em três passos (página da comunidade) |
-| [index.ts](index.ts) | tudo acima, menos `UpdateProfileModal` | Ponto de importação |
+| [MemberAvatar.tsx](MemberAvatar.tsx) | `MemberAvatar` (default) | Foto do GitHub do membro ou as iniciais, em 48px (card) ou 96px (perfil) |
+| [index.ts](index.ts) | tudo acima, menos `BrandIcons`, `UpdateProfileModal` e `MemberAvatar` | Ponto de importação |
 
 Fora desta pasta, o [card de membro](#card-de-membro-membercard) é um componente local da página da comunidade.
 
@@ -146,7 +147,7 @@ O `MemberCard` não fica nesta pasta e não é exportado. É uma função local 
 
 ```tsx
 <article className="relative flex h-full flex-col rounded-card border border-line bg-surface p-5 ...">
-  <Avatar member={member} />                 {/* 48px: foto do GitHub ou iniciais */}
+  <MemberAvatar name={member.full_name} githubUrl={member.github_url} /> {/* 48px */}
   <h3>
     <Link to="/comunidade/$id" params={{ id: member.id }} className="after:absolute after:inset-0 ...">
       {member.full_name}
@@ -166,17 +167,40 @@ O `MemberCard` não fica nesta pasta e não é exportado. É uma função local 
 - **Ordem dos dados:** cargo atual, área de interesse, nível de experiência e disponibilidade. Campos vazios não aparecem.
 - **Altura:** o card usa `h-full` e a linha de redes usa `mt-auto`, para os cards da mesma linha terminarem alinhados.
 
-### Funções auxiliares (locais)
+### `MemberAvatar`
+
+Compartilhado entre o card e o perfil ([MemberProfile.tsx](../../pages/MemberProfile.tsx)). Mostra a foto de `avatars.githubusercontent.com/{usuário}` e, se não houver GitHub ou a imagem falhar (`onError`), as iniciais.
+
+```tsx
+import MemberAvatar from '../components/ui/MemberAvatar'
+
+<MemberAvatar name={member.full_name} githubUrl={member.github_url} />            {/* card */}
+<MemberAvatar name={member.full_name} githubUrl={member.github_url} size="lg" /> {/* perfil */}
+```
+
+| `size` | Medida | Detalhes |
+|---|---|---|
+| `sm` (padrão) | 48px | Borda `border-line`; a foto carrega com `loading="lazy"`, porque a grade pode ter muitos membros |
+| `lg` | 96px | Borda `border-4 border-surface`, que "recorta" a faixa do topo do perfil |
+
+### Funções dos dados de membro ([src/lib/member.ts](../../lib/member.ts))
+
+Usadas pelo `MemberAvatar` e pelas duas páginas. Importe daqui em vez de copiar.
 
 | Função | O que faz |
 |---|---|
-| `Avatar` | Mostra a foto de `avatars.githubusercontent.com/{usuário}` e, se não houver GitHub ou a imagem falhar (`onError`), as iniciais |
-| `getGithubAvatarUrl(url)` | Extrai o usuário de `github_url` e monta o endereço da foto; devolve `null` se a URL for inválida |
+| `getGithubUsername(url)` | Extrai o usuário de `github_url`; devolve `null` se não houver URL ou ela for inválida |
+| `getGithubAvatarUrl(url)` | Monta o endereço da foto do GitHub a partir de `github_url`, ou `null` |
 | `getInitials(name)` | Até duas iniciais, em maiúsculas |
 | `getWhatsappUrl(phone)` | Mantém só os dígitos e monta `https://wa.me/55{dígitos}` |
+
+### Funções locais do card
+
+| Função | O que faz |
+|---|---|
 | `InfoRow` | Par rótulo/valor (`text-meta text-fg-3` sobre `text-sm text-fg`) |
 
-[MemberProfile.tsx](../../pages/MemberProfile.tsx) tem cópias próprias de `Avatar` (em 96px), `getGithubAvatarUrl` e `getWhatsappUrl`. Se o card ou essas funções forem usados em outra tela, mova-os para esta pasta (o card) e para `src/lib/` (as funções), e importe nas duas páginas, em vez de criar uma terceira cópia.
+Se o card for usado em outra tela, mova-o para esta pasta e importe nas duas, em vez de criar uma cópia.
 
 ## Personalização
 
@@ -208,5 +232,6 @@ O caminho de `dev` até `prod` (PR, aprovação e merge commit) está no README,
 | `ContactModal` | Botão "Enviar mensagem" do rodapé, no desktop, em qualquer página |
 | `UpdateProfileModal` | `/comunidade`, botão "Atualizar meu perfil" |
 | Card de membro | `/comunidade`, com e sem redes preenchidas |
+| `MemberAvatar` ou `src/lib/member.ts` | `/comunidade` e `/comunidade/$id`, com membros com e sem GitHub (foto e iniciais) e com e sem WhatsApp |
 
 Abra cada tela nos temas claro e escuro, no celular e no desktop, e passe pelos estados de hover, foco, `disabled` e erro que o componente tem.
