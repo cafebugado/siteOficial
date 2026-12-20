@@ -215,3 +215,20 @@ O `MemberCard` não fica nesta pasta e não é exportado. É uma função local 
    Para cards clicáveis que têm outros links dentro, use o link esticado do [card de membro](#card-de-membro-membercard).
 4. Exporte em [index.ts](index.ts).
 5. Documente aqui e, se for um padrão novo, no style guide.
+
+## Revisão e publicação
+
+O caminho de `dev` até `prod` (PR, aprovação e merge commit) está no README, em [Subida para produção](../../../README.md#subida-para-produção), e o que conferir no visual está no [STYLE_GUIDE](../../../STYLE_GUIDE.md#revisão-visual-e-publicação). O que muda para os componentes: uma alteração aqui aparece em várias telas de uma vez. No preview do PR, e de novo em https://cafebugado.com.br depois da subida, confira todas as telas que usam o que mudou:
+
+| Se mudar | Confira |
+|---|---|
+| `buttonClasses` | `/` (Hero), `/eventos` (cards), `/contato`, `/comunidade`, `/comunidade/$id`, o rodapé e os dois modais |
+| `fieldClasses`, `labelClasses` | `/contato` (formulário), `/comunidade` (busca e filtros), o modal de contato e o modal "Atualizar meu perfil" |
+| `fieldErrorClasses` | Os erros de validação de `/contato`, do modal de contato e do modal "Atualizar meu perfil" |
+| `LinkButton` | `/` (botões do Hero) e a página 404 |
+| `ContactModal` | Botão "Enviar mensagem" do rodapé, no desktop, em qualquer página |
+| `UpdateProfileModal` | `/comunidade`, botão "Atualizar meu perfil" |
+| `Button` | Hoje nenhuma tela usa o componente; os botões usam `buttonClasses` direto |
+| Card de membro | `/comunidade`, com e sem redes preenchidas |
+
+Abra cada tela nos temas claro e escuro, no celular e no desktop, e passe pelos estados de hover, foco, `disabled` e erro que o componente tem.
