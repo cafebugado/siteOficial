@@ -63,6 +63,7 @@ src/
 │   └── theme.ts               # Contexto do tema e hook useTheme
 ├── lib/
 │   ├── member.ts              # Funções dos dados de membro (avatar do GitHub, iniciais, WhatsApp)
+│   ├── useDocumentTitle.ts    # Título da aba por página
 │   ├── supabase.ts            # Cliente Supabase — eventos
 │   └── supabaseCommunity.ts   # Cliente Supabase — membros da comunidade
 ├── pages/

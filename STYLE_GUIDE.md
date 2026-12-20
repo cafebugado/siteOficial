@@ -558,6 +558,7 @@ Regras:
 - Sem palavras de hype ("revolução", "incrível", "mágico").
 - Sem emoji na interface.
 - Rótulos curtos e diretos.
+- Título da aba: "{Página} — Comunidade Café Bugado", com o nome que aparece no menu ("Eventos", "Contato") ou o nome do membro no perfil. A home fica só com "Comunidade Café Bugado". Veja [ROTAS.md](ROTAS.md#rotas).
 
 ## Responsividade
 

@@ -4,14 +4,14 @@ Rotas, navegação e links externos do site oficial. O roteamento usa o **TanSta
 
 ## Rotas
 
-| Rota | Componente | O que mostra |
-|---|---|---|
-| `/` | [Home](src/pages/Home.tsx) | Hero (com o modal de canais) e "O que você encontra no Café Bugado" |
-| `/eventos` | [EventsPage](src/pages/EventsPage.tsx) → [Events](src/components/home/Events.tsx) | Próximos eventos, lidos do Supabase |
-| `/comunidade` | [CommunityPage](src/pages/CommunityPage.tsx) | Membros cadastrados, busca e filtros (a partir de 50 membros), modal "Atualizar meu perfil" |
-| `/comunidade/$id` | [MemberProfile](src/pages/MemberProfile.tsx) | Perfil de um membro |
-| `/contato` | [ContactPage](src/pages/ContactPage.tsx) → [Contact](src/components/home/Contact.tsx) | Canais de contato e formulário |
-| qualquer outra | [NotFound](src/pages/NotFound.tsx) | Página 404 |
+| Rota | Componente | O que mostra | Título da aba |
+|---|---|---|---|
+| `/` | [Home](src/pages/Home.tsx) | Hero (com o modal de canais) e "O que você encontra no Café Bugado" | Comunidade Café Bugado |
+| `/eventos` | [EventsPage](src/pages/EventsPage.tsx) → [Events](src/components/home/Events.tsx) | Próximos eventos, lidos do Supabase | Eventos — Comunidade Café Bugado |
+| `/comunidade` | [CommunityPage](src/pages/CommunityPage.tsx) | Membros cadastrados, busca e filtros (a partir de 50 membros), modal "Atualizar meu perfil" | Comunidade — Comunidade Café Bugado |
+| `/comunidade/$id` | [MemberProfile](src/pages/MemberProfile.tsx) | Perfil de um membro | {nome do membro} — Comunidade Café Bugado ("Perfil" enquanto carrega; "Membro não encontrado" se não existir) |
+| `/contato` | [ContactPage](src/pages/ContactPage.tsx) → [Contact](src/components/home/Contact.tsx) | Canais de contato e formulário | Contato — Comunidade Café Bugado |
+| qualquer outra | [NotFound](src/pages/NotFound.tsx) | Página 404 | Página não encontrada — Comunidade Café Bugado |
 
 Todas as rotas, inclusive a 404, aparecem dentro do layout raiz ([RootLayout](src/components/layout/RootLayout.tsx)), com header, rodapé e a barra inferior no celular.
 
@@ -54,6 +54,8 @@ const router = createRouter({ routeTree, defaultPreload: 'intent' });
 
 - **JS por rota:** só a home está no JS principal. Cada outra página é um arquivo separado (`lazyRouteComponent`), baixado quando a rota é aberta. Com `defaultPreload: 'intent'`, o `<Link>` do TanStack já baixa a página quando o mouse passa por cima ou o link recebe toque ou foco, então a navegação não espera. Abrir a rota direto pelo endereço baixa o arquivo dela no primeiro carregamento.
 - **Supabase e Zod fora do JS principal:** o Supabase só é usado por `/eventos`, `/comunidade` e `/comunidade/$id`, e o Zod pelos formulários, então os dois só são baixados nessas páginas. O modal de contato do rodapé também é carregado só quando alguém vai abri-lo (ao passar o mouse, focar ou clicar em "Enviar mensagem").
+- **Título da aba:** cada página chama `useDocumentTitle('Nome')`, de [src/lib/useDocumentTitle.ts](src/lib/useDocumentTitle.ts), que monta "Nome — Comunidade Café Bugado"; a home chama sem argumento e fica só com "Comunidade Café Bugado". O título muda também na navegação pelo menu e no botão de voltar do navegador.
+- **Prévia de link:** as tags `og:*` e `twitter:*` ficam no [index.html](index.html) e valem para todas as rotas, porque WhatsApp, Discord, LinkedIn e X leem o HTML sem rodar o JS. A imagem é [public/og-image.jpg](public/og-image.jpg) (1200×630, o logo completo sobre fundo branco). O título por página não aparece na prévia; para isso seria preciso gerar o HTML de cada rota no servidor.
 - **404:** a rota `$` captura qualquer caminho que nenhuma outra rota atendeu, inclusive caminhos com várias partes (`/a/b/c`, `/comunidade/abc/extra`). Rotas estáticas e com parâmetro têm prioridade sobre ela. Não troque `$` por `*`: o TanStack trata `*` como texto literal e cai no "Not Found" padrão.
 - **Rolagem:** o componente `ScrollToTop`, dentro do `RootLayout`, volta ao topo a cada mudança de rota.
 - **Item ativo no menu:** `/` só fica ativo na página inicial. As outras rotas ficam ativas também nas subpáginas, então "Comunidade" continua destacado em `/comunidade/$id`.
@@ -189,14 +191,15 @@ const routeTree = rootRoute.addChildren([
 ]);
 ```
 
-3. No `navItems` do [Header.tsx](src/components/layout/Header.tsx), troque o `href` do item para a nova rota e remova o `badge: 'Em breve'`:
+3. Na página, chame `useDocumentTitle('Desafios')` no começo do componente, antes de qualquer `return`, e acrescente a linha na tabela de [Rotas](#rotas) com o título.
+4. No `navItems` do [Header.tsx](src/components/layout/Header.tsx), troque o `href` do item para a nova rota e remova o `badge: 'Em breve'`:
 
 ```tsx
 { name: 'Desafios', href: '/desafios', icon: Zap },
 ```
 
-4. Se o item também aparece no rodapé como "Em breve", troque `href: null` pela rota em [Footer.tsx](src/components/layout/Footer.tsx).
-5. Atualize a tabela de [Rotas](#rotas) deste arquivo. No preview do PR, abra a rota nova direto pelo endereço e recarregue a página: ela deve abrir, e não cair na 404. Depois da subida para `prod`, repita em https://cafebugado.com.br.
+5. Se o item também aparece no rodapé como "Em breve", troque `href: null` pela rota em [Footer.tsx](src/components/layout/Footer.tsx).
+6. Atualize a tabela de [Rotas](#rotas) deste arquivo. No preview do PR, abra a rota nova direto pelo endereço e recarregue a página: ela deve abrir, e não cair na 404. Depois da subida para `prod`, repita em https://cafebugado.com.br.
 
 ---
 
