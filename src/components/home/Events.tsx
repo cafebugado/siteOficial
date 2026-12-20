@@ -210,7 +210,7 @@ export default function Events() {
         if (tagsRes.error) throw tagsRes.error;
 
         const tagsMap: Record<string, Tag[]> = {};
-        for (const row of tagsRes.data as { evento_id: string; tags: Tag }[]) {
+        for (const row of tagsRes.data as unknown as { evento_id: string; tags: Tag }[]) {
           if (!tagsMap[row.evento_id]) tagsMap[row.evento_id] = [];
           tagsMap[row.evento_id].push(row.tags);
         }
