@@ -55,6 +55,64 @@ const router = createRouter({ routeTree });
 }
 ```
 
+## Página da comunidade
+
+Duas rotas leem a tabela `community_members` pelo cliente `supabaseCommunity` ([src/lib/supabaseCommunity.ts](src/lib/supabaseCommunity.ts)), que usa as variáveis `VITE_SUPABASE_COMMUNITY_URL` e `VITE_SUPABASE_COMMUNITY_ANON_KEY`. As duas só leem; nada é gravado no banco pelo site.
+
+### `/comunidade` — lista de membros
+
+[CommunityPage.tsx](src/pages/CommunityPage.tsx)
+
+- **Dados:** todos os membros, do cadastro mais recente para o mais antigo. Campos lidos: `id`, `full_name`, `city`, `uf`, `interest_area`, `job_title`, `experience_level`, `availability`, `linkedin_url`, `github_url`, `portfolio_url` e `whatsapp`.
+- **Cabeçalho:** título "Nossa comunidade" e dois botões:
+  - "Quero fazer parte da comunidade" abre `https://talentos.cafebugado.com.br/` em nova aba;
+  - "Atualizar meu perfil" abre o [UpdateProfileModal](src/components/ui/UpdateProfileModal.tsx).
+- **Busca e filtros:** só aparecem a partir de **50 membros**, junto com o contador "N membros cadastrados".
+  - A busca procura em nome, cidade e cargo, sem diferenciar maiúsculas.
+  - O filtro de área usa a lista `INTEREST_AREAS` (Front-end, Back-end, Full Stack, Mobile, UI/UX, DevOps, QA, Dados, IA, Segurança, Outro).
+  - O filtro de nível usa `EXPERIENCE_LEVELS` (Iniciante, Júnior, Pleno, Sênior, Estudante, Transição de carreira).
+  - Um ponto roxo no botão "Filtros" indica que há filtro ativo.
+- **Card do membro:** o card inteiro é um link para `/comunidade/$id`.
+  - O avatar vem do GitHub (`avatars.githubusercontent.com/{usuário}`, tirado de `github_url`); sem GitHub, ou se a imagem falhar, aparecem as iniciais do nome.
+  - A linha de links (LinkedIn, GitHub, WhatsApp, portfólio) só aparece quando o membro tem pelo menos um. O WhatsApp vira `https://wa.me/55{números}`.
+- **Estados:**
+
+| Estado | Quando | O que aparece |
+|---|---|---|
+| Carregando | enquanto a consulta não volta | 8 cards de esqueleto (`aria-busy`) |
+| Erro | o Supabase devolve erro ou a rede falha | "Não foi possível carregar os membros" e o botão "Tentar novamente", que repete a consulta (`role="alert"`) |
+| Vazio | a lista vem vazia ou a busca e os filtros não encontram ninguém | "Nenhum membro encontrado" |
+| Lista | há membros | grade de 1 a 4 colunas, conforme a largura da tela |
+
+Com a rede fora do ar, o erro leva alguns segundos para aparecer, porque o cliente do Supabase tenta de novo antes de desistir. Não trate falha de carregamento como lista vazia: são estados diferentes.
+
+### `/comunidade/$id` — perfil do membro
+
+[MemberProfile.tsx](src/pages/MemberProfile.tsx)
+
+- **Dados:** um membro pelo `id` da URL (`.eq('id', id).single()`), com os mesmos campos da lista e mais o `about`.
+- **Conteúdo:**
+  - link "Voltar para a comunidade";
+  - avatar, nome, cargo, cidade e UF;
+  - selo de disponibilidade: verde para "Disponível para trabalho", âmbar para "Aberto a oportunidades", neutro para os demais valores;
+  - botões de LinkedIn, GitHub, WhatsApp e portfólio, quando existem;
+  - seção "Sobre", só quando há `about`;
+  - "Informações profissionais": área de interesse, nível, cargo, localização e disponibilidade.
+- **Estados:** carregando (esqueleto); membro não encontrado, com o botão "Voltar para a comunidade"; perfil. Um `id` inexistente e uma falha na consulta caem no mesmo estado de "não encontrado".
+- **Menu:** "Comunidade" continua destacado nesta rota.
+- **404:** `/comunidade/abc/extra` (mais de um nível) não é perfil; vai para a página 404.
+
+### Modal "Atualizar meu perfil"
+
+[UpdateProfileModal.tsx](src/components/ui/UpdateProfileModal.tsx) não altera o banco. Ele monta um pedido de atualização e o envia por e-mail pela rota `/api/contact` (Resend), com o assunto "[Contato] Atualizar perfil de {nome}". A equipe aplica a mudança manualmente.
+
+1. **Identificação:** nome e e-mail, validados com Zod.
+2. **Seleção:** quais campos mudar (nome, cidade, UF, cargo, área, nível, disponibilidade, LinkedIn, GitHub, portfólio, WhatsApp). Pelo menos um é obrigatório.
+3. **Novos valores:** um campo para cada item escolhido; todos precisam estar preenchidos.
+4. **Concluído:** tela de confirmação. Erros de envio aparecem num toast.
+
+Como `/api/contact` é uma função da Vercel, o envio não funciona no `pnpm dev`; para testar localmente, use `vercel dev`.
+
 ## Navegação
 
 Os itens vêm do array `navItems` em [Header.tsx](src/components/layout/Header.tsx).
@@ -123,4 +181,4 @@ Estes arquivos existem, mas não estão ligados a nenhuma rota e usam os tokens 
 
 ---
 
-**Última atualização:** 2026-11-29
+**Última atualização:** 2026-12-20
