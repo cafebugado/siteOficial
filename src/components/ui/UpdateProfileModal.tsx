@@ -21,7 +21,7 @@ const UPDATABLE_FIELDS: { key: string; label: string; placeholder: string; type?
 
 const identitySchema = z.object({
   name: z.string().min(2, 'Nome deve ter pelo menos 2 caracteres'),
-  email: z.string().email('Email inválido'),
+  email: z.email('Email inválido'),
 })
 
 const inputClass = (hasError?: boolean) => fieldClasses(!!hasError)
