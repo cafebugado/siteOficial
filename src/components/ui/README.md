@@ -66,6 +66,9 @@ Use estas funções sempre que um elemento precisar parecer botão ou campo, mes
 
 Todas as variantes já trazem raio de 10px, hover por cor, redução leve ao pressionar e estilo de `disabled`.
 
+- **Transição:** a base usa `transition-[background-color,border-color,color,scale]`. No Tailwind 4, `active:scale-[0.98]` mexe na propriedade CSS `scale`, não em `transform`, por isso ela aparece na lista. Ao criar uma variante com `translate-*` ou `rotate-*`, acrescente `translate` ou `rotate` à transição.
+- **Hover:** no Tailwind 4, `hover:` só vale em dispositivos com mouse. No celular, a cor de hover não fica presa depois do toque; o retorno ao toque vem do `active:scale`.
+
 ### `fieldClasses(hasError?)`, `labelClasses`, `fieldErrorClasses`
 
 ```tsx
@@ -84,6 +87,7 @@ Todas as variantes já trazem raio de 10px, hover por cor, redução leve ao pre
 
 - `fieldClasses` serve para `input`, `select` e `textarea`. No `textarea`, acrescente `h-auto resize-none py-3`.
 - Com `hasError = true`, a borda e o anel de foco ficam vermelhos.
+- O foco é mostrado pelo anel (`focus:ring-2`) e pela borda. O contorno global de `:focus-visible` é desligado com `focus:outline-hidden focus-visible:outline-hidden`; no Tailwind 4, `outline-none` é outra coisa (ver [Personalização](#personalização)).
 - Todo campo precisa de um rótulo visível ligado por `htmlFor`/`id`.
 
 ## `Button`
@@ -176,7 +180,7 @@ O `MemberCard` não fica nesta pasta e não é exportado. É uma função local 
 </article>
 ```
 
-- **Link esticado:** o card é um `article`, não um link. O único link para o perfil é o nome, e o `::after` dele cobre o card inteiro, então clicar ou tocar em qualquer ponto abre `/comunidade/$id`. O contorno de foco também é desenhado no `::after` e envolve o card.
+- **Link esticado:** o card é um `article`, não um link. O único link para o perfil é o nome, e o `::after` dele cobre o card inteiro, então clicar ou tocar em qualquer ponto abre `/comunidade/$id`. O contorno de foco também é desenhado no `::after` e envolve o card: o link usa `focus-visible:outline-hidden` e o `::after` recebe `focus-visible:after:outline-solid focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent-ink`.
 - **Não envolva o card num `<Link>`.** As redes ficariam como links dentro de outro link, o que o HTML não permite e confunde leitores de tela.
 - **Camadas:** a linha de redes usa `relative z-10` para ficar acima da camada do link. Qualquer outro elemento clicável que entrar no card precisa do mesmo; não use `stopPropagation` para isso.
 - **Redes:** LinkedIn, GitHub e WhatsApp são botões só de ícone (32px, com `aria-label` "{Rede} de {nome}"). Portfólio é um botão com texto, alinhado à direita. Todas abrem em nova aba.
@@ -198,12 +202,14 @@ O `MemberCard` não fica nesta pasta e não é exportado. É uma função local 
 ## Personalização
 
 - Classes passadas em `className` são somadas ao final. Use para largura, margem e alinhamento (`w-full sm:w-auto`, `mt-2`).
-- Não sobrescreva cor, raio ou altura com `!important`. Se uma tela precisa de outra aparência, verifique se uma variante existente atende. Se não atender, crie a variante em `styles.ts`, para que ela valha no site todo.
+- Ficar no fim da string **não** faz a classe vencer. O projeto não usa `tailwind-merge`, e quem decide entre duas classes da mesma propriedade (`h-11` da base e um `h-14` extra) é a ordem em que o Tailwind 4 gera o CSS, não a ordem no `className`. Por isso, não passe classes que disputem com as de `styles.ts`.
+- Não sobrescreva cor, raio ou altura com `!important` (no Tailwind 4, o `!` vai no fim: `h-14!`). Se uma tela precisa de outra aparência, verifique se uma variante existente atende. Se não atender, crie a variante em `styles.ts`, para que ela valha no site todo.
 - Use os tokens do style guide (`bg-surface`, `text-fg-2`, `border-line`...), não `gray-*` nem cores hexadecimais.
+- Nomes que mudaram no Tailwind 4 e já estão em uso: `outline-hidden` (no lugar de `outline-none`, em `styles.ts`), `outline-solid` (no lugar de `outline`, no card de membro) e `backdrop-blur-xs` (no lugar de `backdrop-blur-sm`, nos cards de evento). A lista completa está no [STYLE_GUIDE](../../../STYLE_GUIDE.md#diferenças-do-v3-que-afetam-o-código).
 
 ## Adicionando um componente
 
-1. Use as classes de `styles.ts` e os tokens do [STYLE_GUIDE.md](../../../STYLE_GUIDE.md). Os tokens já funcionam nos temas claro e escuro, sem `dark:`.
+1. Use as classes de `styles.ts` e os tokens do [STYLE_GUIDE.md](../../../STYLE_GUIDE.md). Os tokens já funcionam nos temas claro e escuro, sem `dark:`. O projeto usa Tailwind 4, sem `tailwind.config.js`: um token novo entra no `@theme` de [src/index.css](../../index.css) (ver [Tailwind 4](../../../STYLE_GUIDE.md#tailwind-4)).
 2. Tipe as props com TypeScript e aceite `className`.
 3. Para modais, siga o padrão existente: `role="dialog"`, `aria-modal="true"`, rótulo, fechamento com Esc e clique fora.
    Para cards clicáveis que têm outros links dentro, use o link esticado do [card de membro](#card-de-membro-membercard).
