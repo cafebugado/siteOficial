@@ -115,95 +115,93 @@ function MemberCard({ member }: { member: Member }) {
   const whatsappUrl = getWhatsappUrl(member.whatsapp)
 
   return (
-    <div className="relative">
-      <Link
-        to="/comunidade/$id"
-        params={{ id: member.id }}
-        className="flex h-full cursor-pointer flex-col rounded-card border border-line bg-surface p-5 shadow-soft transition-colors hover:border-line-strong dark:shadow-none"
-      >
+    <article className="relative flex h-full flex-col rounded-card border border-line bg-surface p-5 shadow-soft transition-colors hover:border-line-strong dark:shadow-none">
 
-        {/* Avatar + nome */}
-        <div className="mb-5 flex items-center gap-3">
-          <Avatar member={member} />
-          <div className="min-w-0">
-            <h3 className="truncate text-body font-medium text-fg">{member.full_name}</h3>
-            <p className="mt-0.5 flex items-center gap-1 text-meta text-fg-3">
-              <MapPin className="h-3 w-3 shrink-0" strokeWidth={1.75} />
-              <span className="truncate">{member.city}, {member.uf}</span>
-            </p>
-          </div>
+      {/* Avatar + nome. O link do nome cobre o card inteiro (::after), sem envolver as redes. */}
+      <div className="mb-5 flex items-center gap-3">
+        <Avatar member={member} />
+        <div className="min-w-0">
+          <h3 className="truncate text-body font-medium text-fg">
+            <Link
+              to="/comunidade/$id"
+              params={{ id: member.id }}
+              className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent-ink"
+            >
+              {member.full_name}
+            </Link>
+          </h3>
+          <p className="mt-0.5 flex items-center gap-1 text-meta text-fg-3">
+            <MapPin className="h-3 w-3 shrink-0" strokeWidth={1.75} />
+            <span className="truncate">{member.city}, {member.uf}</span>
+          </p>
         </div>
+      </div>
 
-        {/* Infos */}
-        <div className="mb-5 flex flex-col gap-3">
-          {member.job_title && (
-            <InfoRow label="Cargo atual" value={member.job_title} />
-          )}
-          <InfoRow label="Área de interesse" value={member.interest_area} />
-          {member.experience_level && (
-            <InfoRow label="Nível de experiência" value={member.experience_level} />
-          )}
-          {member.availability && (
-            <InfoRow label="Disponibilidade" value={member.availability} />
-          )}
-        </div>
-
-        {/* Links */}
-        {(member.linkedin_url || member.github_url || whatsappUrl || member.portfolio_url) && (
-        <div className="-mx-1.5 mt-auto flex flex-wrap items-center gap-1 border-t border-line pt-3">
-          {member.linkedin_url && (
-            <a
-              href={member.linkedin_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className={socialIconClass}
-              aria-label={`LinkedIn de ${member.full_name}`}
-            >
-              <Linkedin className="h-[18px] w-[18px]" strokeWidth={1.75} />
-            </a>
-          )}
-          {member.github_url && (
-            <a
-              href={member.github_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className={socialIconClass}
-              aria-label={`GitHub de ${member.full_name}`}
-            >
-              <Github className="h-[18px] w-[18px]" strokeWidth={1.75} />
-            </a>
-          )}
-          {whatsappUrl && (
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className={`${socialIconClass} hover:!text-positive`}
-              aria-label={`WhatsApp de ${member.full_name}`}
-            >
-              <MessageCircle className="h-[18px] w-[18px]" strokeWidth={1.75} />
-            </a>
-          )}
-          {member.portfolio_url && (
-            <a
-              href={member.portfolio_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-control px-2 text-meta font-medium text-fg-2 transition-colors hover:bg-raised hover:text-fg"
-              aria-label={`Portfólio de ${member.full_name}`}
-            >
-              <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
-              Portfólio
-            </a>
-          )}
-        </div>
+      {/* Infos */}
+      <div className="mb-5 flex flex-col gap-3">
+        {member.job_title && (
+          <InfoRow label="Cargo atual" value={member.job_title} />
         )}
-      </Link>
-    </div>
+        <InfoRow label="Área de interesse" value={member.interest_area} />
+        {member.experience_level && (
+          <InfoRow label="Nível de experiência" value={member.experience_level} />
+        )}
+        {member.availability && (
+          <InfoRow label="Disponibilidade" value={member.availability} />
+        )}
+      </div>
+
+      {/* Links */}
+      {(member.linkedin_url || member.github_url || whatsappUrl || member.portfolio_url) && (
+      <div className="relative z-10 -mx-1.5 mt-auto flex flex-wrap items-center gap-1 border-t border-line pt-3">
+        {member.linkedin_url && (
+          <a
+            href={member.linkedin_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={socialIconClass}
+            aria-label={`LinkedIn de ${member.full_name}`}
+          >
+            <Linkedin className="h-[18px] w-[18px]" strokeWidth={1.75} />
+          </a>
+        )}
+        {member.github_url && (
+          <a
+            href={member.github_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={socialIconClass}
+            aria-label={`GitHub de ${member.full_name}`}
+          >
+            <Github className="h-[18px] w-[18px]" strokeWidth={1.75} />
+          </a>
+        )}
+        {whatsappUrl && (
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${socialIconClass} hover:!text-positive`}
+            aria-label={`WhatsApp de ${member.full_name}`}
+          >
+            <MessageCircle className="h-[18px] w-[18px]" strokeWidth={1.75} />
+          </a>
+        )}
+        {member.portfolio_url && (
+          <a
+            href={member.portfolio_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-control px-2 text-meta font-medium text-fg-2 transition-colors hover:bg-raised hover:text-fg"
+            aria-label={`Portfólio de ${member.full_name}`}
+          >
+            <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
+            Portfólio
+          </a>
+        )}
+      </div>
+      )}
+    </article>
   )
 }
 

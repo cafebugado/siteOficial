@@ -375,19 +375,30 @@ Aqui, a riqueza visual vem dos avatares reais dos membros. Não há ilustração
 **Card do membro:**
 
 ```tsx
-<Link
-  to="/comunidade/$id"
-  params={{ id: member.id }}
-  className="flex h-full flex-col rounded-card border border-line bg-surface p-5 shadow-soft transition-colors hover:border-line-strong dark:shadow-none"
->
-  {/* avatar 48px + nome text-body font-medium truncate + local text-meta text-fg-3 com MapPin 12px */}
+<article className="relative flex h-full flex-col rounded-card border border-line bg-surface p-5 shadow-soft transition-colors hover:border-line-strong dark:shadow-none">
+  {/* avatar 48px + nome + local text-meta text-fg-3 com MapPin 12px */}
+  <h3 className="truncate text-body font-medium text-fg">
+    <Link
+      to="/comunidade/$id"
+      params={{ id: member.id }}
+      className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent-ink"
+    >
+      {member.full_name}
+    </Link>
+  </h3>
   {/* pares rótulo/valor: text-meta text-fg-3 sobre text-sm text-fg, em flex-col gap-3 */}
-  {/* redes: -mx-1.5 mt-auto border-t border-line pt-3 */}
-</Link>
+  <div className="relative z-10 -mx-1.5 mt-auto flex flex-wrap items-center gap-1 border-t border-line pt-3">
+    {/* redes */}
+  </div>
+</article>
 ```
 
+- **Link esticado:** o card é um `article`, não um link. O único link para o perfil é o nome, e o `::after` dele (`after:absolute after:inset-0`) cobre o card inteiro, então clicar ou tocar em qualquer ponto abre o perfil. Não envolva o card num `<Link>`: as redes ficariam como links dentro de outro link, o que o HTML não permite e confunde leitores de tela.
+- **Camadas:** a linha de redes usa `relative z-10` para ficar acima da camada do link. Qualquer outro elemento clicável que entrar no card precisa do mesmo.
+- **Foco:** o contorno de foco é desenhado no `::after`, então envolve o card inteiro quando o nome recebe foco pelo teclado. O leitor de tela anuncia só o nome do membro.
+
 - **Ordem dos dados:** cargo atual, área de interesse, nível de experiência, disponibilidade. Os campos vazios não aparecem; não mostre "—" nem rótulo sem valor.
-- **Redes:** botões só de ícone, 32px (`h-8 w-8 rounded-control text-fg-3 hover:bg-raised hover:text-fg`), ícones de 18px, cada um com `aria-label` ("LinkedIn de {nome}"). Usam `stopPropagation` para não abrir o perfil. A linha inteira só existe quando o membro tem pelo menos uma rede, e o `mt-auto` a prende no pé do card para alinhar os cards da mesma linha.
+- **Redes:** botões só de ícone, 32px (`h-8 w-8 rounded-control text-fg-3 hover:bg-raised hover:text-fg`), ícones de 18px, cada um com `aria-label` ("LinkedIn de {nome}"). A linha inteira só existe quando o membro tem pelo menos uma rede, e o `mt-auto` a prende no pé do card para alinhar os cards da mesma linha.
 - **Hover:** só a borda muda, como nos outros cards.
 
 **Avatar:**
