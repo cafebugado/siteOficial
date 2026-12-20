@@ -3,7 +3,6 @@
 
 export { default as LinkButton } from './LinkButton';
 
-export { default as ContactModal } from './ContactModal';
 export { default as Spinner } from './Spinner';
 
 export { buttonClasses, fieldClasses, labelClasses, fieldErrorClasses } from './styles';

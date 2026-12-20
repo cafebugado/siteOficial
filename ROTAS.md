@@ -30,17 +30,30 @@ Todas as rotas, inclusive a 404, aparecem dentro do layout raiz ([RootLayout](sr
 // src/main.tsx (resumo)
 const rootRoute = createRootRoute({ component: RootLayout });
 
+// A home entra no JS principal
 const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: Home });
-const eventosRoute = createRoute({ getParentRoute: () => rootRoute, path: '/eventos', component: EventsPage });
+
+// As outras páginas são baixadas só quando a rota é aberta
+const eventosRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/eventos',
+  component: lazyRouteComponent(() => import('./pages/EventsPage.tsx')),
+});
 // ... contato, comunidade, comunidade/$id
 
 // 404: rota "splat" — no TanStack Router v1 é `$`, não `*`
-const notFoundRoute = createRoute({ getParentRoute: () => rootRoute, path: '$', component: NotFound });
+const notFoundRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '$',
+  component: lazyRouteComponent(() => import('./pages/NotFound.tsx')),
+});
 
 const routeTree = rootRoute.addChildren([indexRoute, contatoRoute, eventosRoute, comunidadeRoute, membroRoute, notFoundRoute]);
-const router = createRouter({ routeTree });
+const router = createRouter({ routeTree, defaultPreload: 'intent' });
 ```
 
+- **JS por rota:** só a home está no JS principal. Cada outra página é um arquivo separado (`lazyRouteComponent`), baixado quando a rota é aberta. Com `defaultPreload: 'intent'`, o `<Link>` do TanStack já baixa a página quando o mouse passa por cima ou o link recebe toque ou foco, então a navegação não espera. Abrir a rota direto pelo endereço baixa o arquivo dela no primeiro carregamento.
+- **Supabase e Zod fora do JS principal:** o Supabase só é usado por `/eventos`, `/comunidade` e `/comunidade/$id`, e o Zod pelos formulários, então os dois só são baixados nessas páginas. O modal de contato do rodapé também é carregado só quando alguém vai abri-lo (ao passar o mouse, focar ou clicar em "Enviar mensagem").
 - **404:** a rota `$` captura qualquer caminho que nenhuma outra rota atendeu, inclusive caminhos com várias partes (`/a/b/c`, `/comunidade/abc/extra`). Rotas estáticas e com parâmetro têm prioridade sobre ela. Não troque `$` por `*`: o TanStack trata `*` como texto literal e cai no "Not Found" padrão.
 - **Rolagem:** o componente `ScrollToTop`, dentro do `RootLayout`, volta ao topo a cada mudança de rota.
 - **Item ativo no menu:** `/` só fica ativo na página inicial. As outras rotas ficam ativas também nas subpáginas, então "Comunidade" continua destacado em `/comunidade/$id`.
@@ -162,15 +175,13 @@ Depois de cada subida, abra direto pelo endereço (sem navegar pelo menu) as rot
 ## Adicionando uma rota
 
 1. Crie a página em `src/pages/NomeDaPagina.tsx`. Siga o padrão de página do [STYLE_GUIDE.md](STYLE_GUIDE.md#cabeçalho-de-página): contêiner `max-w-site`, cabeçalho com `cursor-mark` e respiros `pt-28 md:pt-32 pb-20 md:pb-24`. Use as classes e os tokens do Tailwind 4: não existe `tailwind.config.js`, e um token novo (cor, raio, sombra) entra no `@theme` de [src/index.css](src/index.css), como explica a seção [Tailwind 4](STYLE_GUIDE.md#tailwind-4) do STYLE_GUIDE.
-2. Em [src/main.tsx](src/main.tsx), crie a rota e inclua-a em `rootRoute.addChildren([...])`:
+2. Em [src/main.tsx](src/main.tsx), crie a rota com `lazyRouteComponent`, para a página ficar num arquivo separado, e inclua-a em `rootRoute.addChildren([...])`. Não importe a página no topo do `main.tsx`: isso a colocaria de volta no JS principal.
 
 ```tsx
-import Desafios from './pages/Desafios.tsx';
-
 const desafiosRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/desafios',
-  component: Desafios,
+  component: lazyRouteComponent(() => import('./pages/Desafios.tsx')),
 });
 
 const routeTree = rootRoute.addChildren([
