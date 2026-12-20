@@ -55,11 +55,13 @@ src/
 │       ├── LinkButton.tsx
 │       ├── ContactModal.tsx
 │       ├── UpdateProfileModal.tsx
+│       ├── MemberAvatar.tsx   # Foto do GitHub ou iniciais do membro (card e perfil)
 │       └── index.ts
 ├── context/
 │   ├── ThemeContext.tsx       # ThemeProvider: tema claro/escuro (salvo no localStorage)
 │   └── theme.ts               # Contexto do tema e hook useTheme
 ├── lib/
+│   ├── member.ts              # Funções dos dados de membro (avatar do GitHub, iniciais, WhatsApp)
 │   ├── supabase.ts            # Cliente Supabase — eventos
 │   └── supabaseCommunity.ts   # Cliente Supabase — membros da comunidade
 ├── pages/

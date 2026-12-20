@@ -5,6 +5,8 @@ import { Link } from '@tanstack/react-router'
 import { supabaseCommunity } from '../lib/supabaseCommunity'
 import UpdateProfileModal from '../components/ui/UpdateProfileModal'
 import { buttonClasses, fieldClasses, labelClasses } from '../components/ui/styles'
+import MemberAvatar from '../components/ui/MemberAvatar'
+import { getWhatsappUrl } from '../lib/member'
 
 interface Member {
   id: string
@@ -46,66 +48,11 @@ const EXPERIENCE_LEVELS = [
   'Transição de carreira',
 ]
 
-function getInitials(name: string) {
-  return name
-    .split(' ')
-    .slice(0, 2)
-    .map((n) => n[0])
-    .join('')
-    .toUpperCase()
-}
-
-function getGithubUsername(url: string | null): string | null {
-  if (!url) return null
-  try {
-    const path = new URL(url).pathname.replace(/^\//, '').replace(/\/$/, '')
-    const username = path.split('/')[0]
-    return username || null
-  } catch {
-    return null
-  }
-}
-
-function getGithubAvatarUrl(url: string | null): string | null {
-  const username = getGithubUsername(url)
-  if (!username) return null
-  return `https://avatars.githubusercontent.com/${username}`
-}
-
-function getWhatsappUrl(phone: string | null): string | null {
-  if (!phone) return null
-  const digits = phone.replace(/\D/g, '')
-  return `https://wa.me/55${digits}`
-}
-
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-0.5">
       <span className="text-meta text-fg-3">{label}</span>
       <span className="text-sm text-fg">{value}</span>
-    </div>
-  )
-}
-
-function Avatar({ member }: { member: Member }) {
-  const [imgError, setImgError] = useState(false)
-  const avatarUrl = getGithubAvatarUrl(member.github_url)
-
-  if (avatarUrl && !imgError) {
-    return (
-      <img
-        src={avatarUrl}
-        alt={member.full_name}
-        loading="lazy"
-        onError={() => setImgError(true)}
-        className="h-12 w-12 shrink-0 rounded-full border border-line bg-raised object-cover"
-      />
-    )
-  }
-
-  return (
-    <div className="grid h-12 w-12 shrink-0 select-none place-items-center rounded-full border border-line bg-raised text-base font-medium text-fg-2">
-      {getInitials(member.full_name)}
     </div>
   )
 }
@@ -120,7 +67,7 @@ function MemberCard({ member }: { member: Member }) {
 
       {/* Avatar + nome. O link do nome cobre o card inteiro (::after), sem envolver as redes. */}
       <div className="mb-5 flex items-center gap-3">
-        <Avatar member={member} />
+        <MemberAvatar name={member.full_name} githubUrl={member.github_url} />
         <div className="min-w-0">
           <h3 className="truncate text-body font-medium text-fg">
             <Link

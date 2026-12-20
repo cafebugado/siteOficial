@@ -12,6 +12,8 @@ import {
 import { Github, Linkedin } from '../components/ui/BrandIcons'
 import { supabaseCommunity } from '../lib/supabaseCommunity'
 import { buttonClasses } from '../components/ui/styles'
+import MemberAvatar from '../components/ui/MemberAvatar'
+import { getWhatsappUrl } from '../lib/member'
 
 interface Member {
   id: string
@@ -29,62 +31,12 @@ interface Member {
   availability: string | null
 }
 
-function getGithubUsername(url: string | null): string | null {
-  if (!url) return null
-  try {
-    const path = new URL(url).pathname.replace(/^\//, '').replace(/\/$/, '')
-    return path.split('/')[0] || null
-  } catch {
-    return null
-  }
-}
-
-function getGithubAvatarUrl(url: string | null): string | null {
-  const username = getGithubUsername(url)
-  return username ? `https://avatars.githubusercontent.com/${username}` : null
-}
-
-function getWhatsappUrl(phone: string | null): string | null {
-  if (!phone) return null
-  const digits = phone.replace(/\D/g, '')
-  return `https://wa.me/55${digits}`
-}
-
 function availabilityStyle(availability: string | null) {
   if (availability === 'Disponível para trabalho')
     return 'bg-positive/10 text-positive'
   if (availability === 'Aberto a oportunidades')
     return 'bg-warning/10 text-warning'
   return 'bg-raised text-fg-2'
-}
-
-function Avatar({ member }: { member: Member }) {
-  const [imgError, setImgError] = useState(false)
-  const avatarUrl = getGithubAvatarUrl(member.github_url)
-
-  if (avatarUrl && !imgError) {
-    return (
-      <img
-        src={avatarUrl}
-        alt={member.full_name}
-        onError={() => setImgError(true)}
-        className="relative h-24 w-24 rounded-full border-4 border-surface bg-raised object-cover"
-      />
-    )
-  }
-
-  const initials = member.full_name
-    .split(' ')
-    .slice(0, 2)
-    .map((n) => n[0])
-    .join('')
-    .toUpperCase()
-
-  return (
-    <div className="grid h-24 w-24 select-none place-items-center rounded-full border-4 border-surface bg-raised text-2xl font-medium text-fg-2">
-      {initials}
-    </div>
-  )
 }
 
 function InfoCard({ label, value }: { label: string; value: string }) {
@@ -176,7 +128,7 @@ export default function MemberProfile() {
           {/* Avatar sobreposto */}
           <div className="px-6 pb-6">
             <div className="-mt-12 mb-4">
-              <Avatar member={member} />
+              <MemberAvatar name={member.full_name} githubUrl={member.github_url} size="lg" />
             </div>
 
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
