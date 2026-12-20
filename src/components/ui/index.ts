@@ -2,9 +2,9 @@
 // Componentes reutilizáveis que seguem o style guide
 
 export { default as LinkButton } from './LinkButton';
-export type { LinkButtonVariant, LinkButtonSize } from './LinkButton';
 
 export { default as ContactModal } from './ContactModal';
+export { default as Spinner } from './Spinner';
 
 export { buttonClasses, fieldClasses, labelClasses, fieldErrorClasses } from './styles';
 export type { ControlVariant, ControlSize } from './styles';

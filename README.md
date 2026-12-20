@@ -28,7 +28,7 @@ Site oficial da comunidade **Café Bugado**, um espaço para desenvolvedores, de
 |---|---|
 | [STYLE_GUIDE.md](STYLE_GUIDE.md) | Direção visual, tokens de cor, tipografia, espaçamento, componentes, estados de tela e movimento |
 | [ROTAS.md](ROTAS.md) | Rotas, navegação, links externos e como adicionar uma rota |
-| [src/components/ui/README.md](src/components/ui/README.md) | Botões, classes de campo e modais reutilizáveis |
+| [src/components/ui/README.md](src/components/ui/README.md) | Botões, classes de campo, modais, spinner e avatar de membro reutilizáveis, e o que revisar antes da produção |
 
 ---
 
@@ -56,6 +56,7 @@ src/
 │       ├── ContactModal.tsx
 │       ├── UpdateProfileModal.tsx
 │       ├── MemberAvatar.tsx   # Foto do GitHub ou iniciais do membro (card e perfil)
+│       ├── Spinner.tsx        # Spinner dos botões de envio
 │       └── index.ts
 ├── context/
 │   ├── ThemeContext.tsx       # ThemeProvider: tema claro/escuro (salvo no localStorage)
