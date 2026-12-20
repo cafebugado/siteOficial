@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, Terminal, X } from 'lucide-react';
-import { LinkButton } from '../ui';
+import { ArrowRight, X } from 'lucide-react';
+import { track } from '@vercel/analytics';
+import { LinkButton, buttonClasses } from '../ui';
 
 const comunidades = [
   {
@@ -46,51 +47,61 @@ function ComunidadeButton() {
   return (
     <>
       <button
-        onClick={() => setOpen(true)}
-        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-gradient-primary text-white font-semibold transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5"
+        onClick={() => {
+          track('entrar_comunidade');
+          setOpen(true);
+        }}
+        className={`${buttonClasses('primary', 'lg')} w-full sm:w-auto`}
       >
         Entrar na Comunidade
       </button>
 
       {open && createPortal(
         <div
-          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+          className="fixed inset-0 z-9999 flex items-center justify-center bg-black/50 p-4 animate-fadeIn"
           onClick={() => setOpen(false)}
         >
           <div
-            className="relative w-full max-w-xs sm:max-w-sm rounded-2xl bg-white dark:bg-dark-card border border-cb-gray-light dark:border-[#26262C] shadow-2xl p-4 sm:p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="canais-titulo"
+            className="relative w-full max-w-sm rounded-panel border border-line bg-surface p-6 shadow-float animate-rise"
             onClick={e => e.stopPropagation()}
           >
             <button
               onClick={() => setOpen(false)}
-              className="absolute top-4 right-4 p-1 rounded-lg text-cb-gray dark:text-cb-gray hover:text-cb-purple dark:hover:text-cb-purple hover:bg-cb-purple/10 transition-colors"
+              className="absolute top-4 right-4 grid h-8 w-8 place-items-center rounded-control text-fg-3 transition-colors hover:bg-raised hover:text-fg"
               aria-label="Fechar"
+              autoFocus
             >
-              <X className="w-5 h-5" />
+              <X className="h-[18px] w-[18px]" strokeWidth={1.75} />
             </button>
 
-            <h2 className="text-h3 font-heading text-light-text dark:text-dark-text mb-1 text-center sm:text-left">
+            <h2 id="canais-titulo" className="text-h3 text-fg mb-1 pr-10">
               Escolha seu canal
             </h2>
-            <p className="text-body text-cb-gray-dark dark:text-cb-gray mb-6 text-center sm:text-left">
+            <p className="text-body text-fg-2 mb-6">
               Entre na nossa comunidade pela plataforma que preferir.
             </p>
 
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2">
               {comunidades.map(({ label, href, icon }) => (
                 <a
                   key={label}
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-4 px-5 py-4 rounded-xl border border-cb-gray-light dark:border-[#26262C] text-cb-gray-dark dark:text-cb-gray hover:border-cb-purple/50 dark:hover:border-cb-purple/50 hover:bg-cb-purple/5 dark:hover:bg-cb-purple/10 hover:text-cb-purple dark:hover:text-cb-purple transition-all group"
+                  onClick={() => {
+                    track('entrar_comunidade_canal', { canal: label });
+                    setOpen(false);
+                  }}
+                  className="group flex h-14 items-center gap-3 rounded-control border border-line px-3 text-fg transition-colors hover:border-line-strong hover:bg-raised"
                 >
-                  <span className="w-9 h-9 flex items-center justify-center rounded-lg bg-cb-purple/10 dark:bg-cb-purple/20 text-cb-purple group-hover:bg-cb-purple group-hover:text-white transition-all">
+                  <span className="grid h-8 w-8 place-items-center rounded-tag bg-raised text-fg-2 transition-colors group-hover:bg-canvas group-hover:text-fg">
                     {icon}
                   </span>
-                  <span className="font-semibold text-base">{label}</span>
-                  <ArrowRight className="w-4 h-4 ml-auto opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
+                  <span className="text-body font-medium">{label}</span>
+                  <ArrowRight className="ml-auto h-4 w-4 text-fg-3 transition-[color,translate] group-hover:translate-x-0.5 group-hover:text-fg" strokeWidth={1.75} />
                 </a>
               ))}
             </div>
@@ -102,162 +113,111 @@ function ComunidadeButton() {
   );
 }
 
+function Prompt({ children, delay }: { children: string; delay: string }) {
+  return (
+    <div className="flex gap-2.5 animate-fadeIn" style={{ animationDelay: delay }}>
+      <span className="select-none text-espresso-violet" aria-hidden="true">$</span>
+      <span className="animate-typing text-espresso-text" style={{ animationDelay: delay }}>
+        {children}
+      </span>
+    </div>
+  );
+}
+
+function Log({ tag, tagClass, children, delay }: { tag?: string; tagClass?: string; children: string; delay: string }) {
+  return (
+    <div className="text-espresso-muted animate-fadeIn" style={{ animationDelay: delay }}>
+      {tag && <span className={`${tagClass} mr-2`}>{tag}</span>}
+      {children}
+    </div>
+  );
+}
+
 export default function Hero() {
-  const glowRef = useRef<HTMLDivElement>(null);
-
-  // Handle mouse move for glow effect
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!glowRef.current) return;
-
-      const x = e.clientX / window.innerWidth;
-      const y = e.clientY / window.innerHeight;
-
-      glowRef.current.style.setProperty('--x', `${x * 100}%`);
-      glowRef.current.style.setProperty('--y', `${y * 100}%`);
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
-
   const words = ['devs', 'iniciantes', 'ideias', 'conexões', 'projetos', 'comunidade'];
 
+  const rotatingWord = (
+    <span className="relative inline-block text-accent-ink">
+      <span className="sr-only">{words[0]}</span>
+      <span aria-hidden="true" className="invisible">comunidade</span>
+      <span aria-hidden="true" className="word-static absolute left-0 top-0">{words[0]}</span>
+      {words.map((word, index) => (
+        <span
+          key={word}
+          aria-hidden="true"
+          className="absolute left-0 top-0 whitespace-nowrap animate-wordRotate"
+          style={{ animationDelay: `${index * 3}s` }}
+        >
+          {word}
+        </span>
+      ))}
+    </span>
+  );
+
   return (
-    <section id="home" className="relative min-h-screen flex items-center pt-16 pb-12 md:pt-20 md:pb-20 overflow-hidden">
-      {/* Background elements */}
-      <div className="absolute inset-0 dark:opacity-30 opacity-10">
-        <div className="h-full w-full bg-[linear-gradient(to_right,#8882_1px,transparent_1px),linear-gradient(to_bottom,#8882_1px,transparent_1px)] bg-[size:40px_40px]"></div>
-      </div>
+    <section id="home" className="relative flex min-h-svh items-center pt-24 pb-16 md:pt-28 md:pb-24">
+      <div className="mx-auto w-full max-w-site px-4 md:px-8">
+        <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+          <div className="animate-rise">
+            <p className="mb-6 font-mono text-meta text-fg-3">
+              Muito café e zero formalidade
+            </p>
 
-      {/* Glow effect */}
-      <div
-        ref={glowRef}
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background: 'radial-gradient(circle 600px at var(--x, 50%) var(--y, 50%), rgba(139, 92, 246, 0.15), transparent 40%)',
-        }}
-      ></div>
-
-      {/* Floating elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(6)].map((_, i) => (
-          <div
-            key={i}
-            className="absolute rounded-full bg-gradient-primary opacity-20 animate-float"
-            style={{
-              width: `${Math.random() * 100 + 50}px`,
-              height: `${Math.random() * 100 + 50}px`,
-              top: `${Math.random() * 100}%`,
-              left: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 5}s`,
-              animationDuration: `${Math.random() * 10 + 15}s`,
-            }}
-          ></div>
-        ))}
-      </div>
-
-      <div className="container mx-auto px-4 relative z-10">
-        <div className="flex flex-col lg:flex-row items-center">
-          <div className="w-full lg:w-1/2 space-y-8 text-center lg:text-left">
-            <div className="inline-block px-4 py-2 rounded-lg bg-cb-purple/10 border border-cb-purple/30 text-cb-purple-dark dark:text-cb-purple font-medium text-[11px] sm:text-sm mb-2 animate-fadeIn whitespace-nowrap">
-              Bem-vindo à revolução dev com muito café e zero formalidade
-            </div>
-
-            <h1 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-light-text dark:text-dark-text animate-slideUp">
-              {/* Mobile: 3 linhas centralizadas */}
-              <div className="flex flex-col items-center gap-y-1 sm:hidden">
-                <span>Onde</span>
-                <span className="relative block overflow-visible text-center" style={{ minWidth: '6ch' }}>
-                  <span className="invisible">comunidade</span>
-                  {words.map((word, index) => (
-                    <span key={word} className="absolute inset-0 flex items-center justify-center whitespace-nowrap bg-clip-text text-transparent bg-gradient-primary animate-wordRotate" style={{ animationDelay: `${index * 3}s` }}>
-                      {word}
-                    </span>
-                  ))}
-                </span>
-                <span>se encontram</span>
-              </div>
-              {/* Desktop: duas linhas */}
-              <div className="hidden sm:flex flex-col items-start gap-y-1">
-                <div className="flex items-center gap-x-2">
-                  <span>Onde</span>
-                  <span className="relative inline-block overflow-visible" style={{ minWidth: '6ch' }}>
-                    <span className="invisible">comunidade</span>
-                    {words.map((word, index) => (
-                      <span key={`d-${word}`} className="absolute left-0 top-0 whitespace-nowrap bg-clip-text text-transparent bg-gradient-primary animate-wordRotate" style={{ animationDelay: `${index * 3}s` }}>
-                        {word}
-                      </span>
-                    ))}
-                  </span>
-                </div>
-                <span>se encontram</span>
-              </div>
+            <h1 className="text-[40px] leading-[1.06] sm:text-[52px] lg:text-[64px] font-medium tracking-[-0.03em] text-fg">
+              <span className="block">
+                Onde <span className="block sm:inline">{rotatingWord}</span>
+              </span>
+              <span className="block">
+                se encontram
+                <span className="cursor-mark" aria-hidden="true" />
+              </span>
             </h1>
 
-            <p className="text-sm sm:text-large text-justify sm:text-left text-cb-gray-dark dark:text-cb-gray max-w-2xl mx-auto lg:mx-0 animate-slideUp" style={{ animationDelay: '0.2s' }}>
+            <p className="mt-6 max-w-xl text-large text-fg-2">
               Se você está dando os primeiros passos na tecnologia, este é o seu lugar. Aqui ninguém é julgado por não saber, todo mundo já foi iniciante. Troque experiências, tire dúvidas sem medo, encontre sua primeira oportunidade e cresça junto com uma comunidade que acredita que aprender em conjunto vai muito mais longe.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4 animate-slideUp" style={{ animationDelay: '0.4s' }}>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <ComunidadeButton />
-              <LinkButton href="https://eventos.cafebugado.com.br/" variant="outline" external className="w-full sm:w-auto group">
+              <LinkButton href="https://eventos.cafebugado.com.br/" variant="outline" size="lg" external className="group w-full sm:w-auto">
                 Ver projetos da comunidade
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} />
               </LinkButton>
             </div>
           </div>
 
-          <div className="w-full lg:w-1/2 mt-10 lg:mt-0 flex justify-center lg:justify-end animate-fadeIn" style={{ animationDelay: '0.6s' }}>
-            <div className="relative w-full max-w-lg">
-              {/* Terminal window */}
-              <div className="bg-gray-800 rounded-lg overflow-hidden shadow-2xl transform lg:rotate-2 hover:rotate-0 transition-transform duration-300">
-                <div className="flex items-center p-3 bg-gray-900">
-                  <div className="flex space-x-2">
-                    <div className="w-3 h-3 rounded-full bg-red-500"></div>
-                    <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
-                    <div className="w-3 h-3 rounded-full bg-green-500"></div>
-                  </div>
-                  <div className="ml-4 text-xs text-gray-400 font-mono">cafebugado.terminal</div>
+          <div className="relative mx-auto w-full max-w-lg pt-10 lg:mx-0 lg:justify-self-end animate-rise" style={{ animationDelay: '120ms' }}>
+            {/* Mascote apoiado na janela */}
+            <img
+              src="/logoElemento.png"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute right-6 top-0 z-10 h-20 w-20 object-contain drop-shadow-[0_6px_8px_rgba(26,21,18,0.25)] sm:h-24 sm:w-24 sm:-top-2"
+            />
+
+            {/* Terminal */}
+            <div className="relative overflow-hidden rounded-panel border border-espresso-line bg-espresso shadow-float dark:shadow-none">
+              <div className="flex h-10 items-center gap-3 border-b border-espresso-line bg-espresso-bar px-4">
+                <div className="flex gap-1.5" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 rounded-full bg-espresso-red/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-espresso-amber/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-espresso-green/80" />
                 </div>
-                <div className="p-3 sm:p-4 h-52 sm:h-64 overflow-hidden font-mono text-xs sm:text-sm">
-                  <div className="text-green-400 mb-2 flex">
-                    <Terminal className="w-4 h-4 mr-2" />
-                    <span className="animate-typing overflow-hidden whitespace-nowrap">cd cafe-bugado</span>
-                  </div>
-                  <div className="text-cyan-400 mb-2 flex">
-                    <Terminal className="w-4 h-4 mr-2" />
-                    <span className="animate-typing overflow-hidden whitespace-nowrap" style={{ animationDelay: '1s' }}>
-                      npm install comunidade
-                    </span>
-                  </div>
-                  <div className="text-gray-400 mb-2 animate-fadeIn" style={{ animationDelay: '2s' }}>
-                    Instalando pacotes...
-                  </div>
-                  <div className="text-gray-400 mb-2 animate-fadeIn" style={{ animationDelay: '3s' }}>
-                    <span className="text-yellow-400">WARN</span> encontrado bug #42: café insuficiente
-                  </div>
-                  <div className="text-gray-400 mb-2 animate-fadeIn" style={{ animationDelay: '3.5s' }}>
-                    <span className="text-cyan-400">INFO</span> preparando mais café...
-                  </div>
-                  <div className="text-gray-400 mb-2 animate-fadeIn" style={{ animationDelay: '4s' }}>
-                    <span className="text-green-400">SUCCESS</span> café reabastecido!
-                  </div>
-                  <div className="text-green-400 mb-2 flex animate-fadeIn" style={{ animationDelay: '4.5s' }}>
-                    <Terminal className="w-4 h-4 mr-2" />
-                    <span className="animate-typing overflow-hidden whitespace-nowrap" style={{ animationDelay: '4.5s' }}>
-                      npm start
-                    </span>
-                  </div>
-                  <div className="text-purple-400 animate-pulse mt-4 animate-fadeIn" style={{ animationDelay: '5.5s' }}>
-                    Café Bugado rodando em http://localhost:1337/ ✨
-                  </div>
+                <span className="font-mono text-meta text-espresso-muted">cafebugado.terminal</span>
+              </div>
+              <div className="h-64 space-y-2 overflow-hidden p-5 font-mono text-[13px] leading-5 sm:h-72 sm:text-sm sm:leading-6">
+                <Prompt delay="200ms">cd cafe-bugado</Prompt>
+                <Prompt delay="1100ms">npm install comunidade</Prompt>
+                <Log delay="2000ms">Instalando pacotes...</Log>
+                <Log delay="2600ms" tag="WARN" tagClass="text-espresso-amber">encontrado bug #42: café insuficiente</Log>
+                <Log delay="3100ms" tag="INFO" tagClass="text-espresso-violet">preparando mais café...</Log>
+                <Log delay="3600ms" tag="SUCCESS" tagClass="text-espresso-green">café reabastecido</Log>
+                <Prompt delay="4200ms">npm start</Prompt>
+                <div className="pt-2 text-espresso-text animate-fadeIn" style={{ animationDelay: '5000ms' }}>
+                  Café Bugado rodando em <span className="text-espresso-violet">http://localhost:1337/</span>
+                  <span className="ml-1 inline-block h-4 w-2 translate-y-0.5 bg-espresso-violet" aria-hidden="true" />
                 </div>
               </div>
-
-              {/* Decorative elements */}
-              <div className="absolute -bottom-6 -left-6 w-24 h-24 md:w-40 md:h-40 bg-gradient-primary opacity-30 rounded-full blur-3xl"></div>
-              <div className="absolute -top-6 -right-6 w-24 h-24 md:w-40 md:h-40 bg-gradient-primary opacity-30 rounded-full blur-3xl"></div>
             </div>
           </div>
         </div>

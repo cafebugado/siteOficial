@@ -26,48 +26,60 @@ export default function Header() {
     { name: 'Contato', href: '/contato', icon: Mail },
   ];
 
+  const isActivePath = (href: string) =>
+    href === '/' ? currentPath === '/' : currentPath === href || currentPath.startsWith(`${href}/`);
+
   const linkClass = (href: string) =>
-    `relative flex items-center font-medium transition-colors group ${
-      currentPath === href
-        ? 'text-cb-purple dark:text-cb-purple'
-        : 'text-cb-gray-dark dark:text-cb-gray hover:text-cb-purple dark:hover:text-cb-purple'
+    `relative inline-flex items-center h-9 px-3 rounded-control text-sm font-medium transition-colors ${
+      isActivePath(href)
+        ? 'text-fg bg-raised'
+        : 'text-fg-2 hover:text-fg hover:bg-raised/70'
+    }`;
+
+  const mobileItemClass = (active: boolean) =>
+    `relative flex flex-auto flex-col items-center gap-1 px-1 py-2 rounded-control transition-colors ${
+      active ? 'text-accent-ink bg-raised' : 'text-fg-2 hover:text-fg'
     }`;
 
   return (
     <>
       {/* Header desktop */}
       <header
-        className={`fixed top-0 z-50 w-full transition-all duration-300 ${
+        className={`fixed top-0 z-50 w-full border-b transition-[background-color,border-color] duration-200 ${
           isScrolled
-            ? 'bg-light-card/90 dark:bg-dark-bg/90 backdrop-blur-lg border-b border-cb-gray-light dark:border-[#26262C] shadow-lg'
-            : 'bg-transparent'
+            ? 'bg-canvas/85 backdrop-blur-md border-line'
+            : 'bg-transparent border-transparent'
         }`}
       >
-        <div className="container mx-auto px-4 py-3 md:py-4">
-          <div className="flex items-center justify-between">
+        <div className="mx-auto max-w-site px-4 md:px-8">
+          <div className="flex h-16 items-center justify-between gap-6">
             {/* Logo */}
-            <Link to="/" className="flex items-center space-x-2.5 group">
-              <img src="/logoElemento.png" alt="Café Bugado" className="w-10 h-10 object-contain transition-transform duration-200 group-hover:scale-105" />
-              <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-primary">
+            <Link to="/" className="flex items-center gap-2.5 rounded-control">
+              <img src="/logoElemento.png" alt="" className="h-8 w-8 object-contain" />
+              <span className="text-[17px] font-semibold tracking-[-0.01em] text-fg">
                 Café Bugado
               </span>
             </Link>
 
             {/* Desktop Navigation */}
-            <nav className="hidden md:flex space-x-8">
+            <nav className="hidden md:flex items-center gap-1" aria-label="Navegação principal">
               {navItems.map(item =>
                 item.badge ? (
                   <a
                     key={item.name}
                     href={item.href}
                     onClick={(e) => e.preventDefault()}
-                    className={linkClass(item.href)}
+                    aria-disabled="true"
+                    className="group relative inline-flex items-center gap-1.5 h-9 px-3 rounded-control text-sm font-medium text-fg-3 cursor-default"
                   >
-                    <span className="absolute -top-5 left-1/2 -translate-x-1/2 px-2 py-0.5 text-[10px] font-semibold rounded-full bg-cb-purple text-white whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+                    {item.name}
+                    <Lock className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
+                    <span
+                      role="tooltip"
+                      className="pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-tag border border-line bg-surface px-2 py-1 text-meta text-fg-2 shadow-float opacity-0 transition-[opacity,translate] duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
+                    >
                       {item.badge}
                     </span>
-                    {item.name}
-                    <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-cb-purple group-hover:w-full transition-all duration-300"></span>
                   </a>
                 ) : item.href.includes('#') ? (
                   <a
@@ -76,23 +88,22 @@ export default function Header() {
                     className={linkClass(item.href)}
                   >
                     {item.name}
-                    <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-cb-purple group-hover:w-full transition-all duration-300"></span>
                   </a>
                 ) : (
                   <Link
                     key={item.name}
                     to={item.href}
                     className={linkClass(item.href)}
+                    aria-current={isActivePath(item.href) ? 'page' : undefined}
                   >
                     {item.name}
-                    <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-cb-purple group-hover:w-full transition-all duration-300"></span>
                   </Link>
                 )
               )}
             </nav>
 
             {/* Right side - Theme toggle */}
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center">
               <ThemeToggle />
             </div>
           </div>
@@ -100,11 +111,14 @@ export default function Header() {
       </header>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-sm">
-        <div className="bg-white/90 dark:bg-dark-card/90 backdrop-blur-lg border border-cb-gray-light dark:border-[#26262C] rounded-2xl shadow-xl px-2 py-2 flex items-center justify-around">
+      <nav
+        className="md:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-md"
+        aria-label="Navegação principal"
+      >
+        <div className="flex items-stretch gap-0.5 rounded-card border border-line bg-surface/95 p-1.5 shadow-float backdrop-blur-md">
           {navItems.map(item => {
             const Icon = item.icon;
-            const isActive = currentPath === item.href;
+            const isActive = isActivePath(item.href);
 
             if (item.badge) {
               return (
@@ -114,29 +128,29 @@ export default function Header() {
                     setActiveTooltip(activeTooltip === item.name ? null : item.name);
                     setTimeout(() => setActiveTooltip(null), 2000);
                   }}
-                  className="relative flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl text-cb-gray-dark dark:text-cb-gray hover:text-cb-purple dark:hover:text-cb-purple hover:bg-cb-purple/10 transition-all group"
+                  aria-disabled="true"
+                  className="relative flex flex-auto flex-col items-center gap-1 px-1 py-2 rounded-control text-fg-3"
                 >
-                  <Lock className="absolute -top-1 -right-1 w-3 h-3 text-cb-purple" />
+                  <Lock className="absolute top-1 right-1.5 h-2.5 w-2.5" strokeWidth={2} aria-hidden="true" />
                   {activeTooltip === item.name && (
-                    <span className="absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-1 text-[10px] font-semibold rounded-lg bg-cb-purple text-white whitespace-nowrap shadow-lg z-10">
+                    <span
+                      role="status"
+                      className="absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-tag border border-line bg-surface px-2 py-1 text-meta text-fg-2 shadow-float animate-rise"
+                    >
                       Em breve
                     </span>
                   )}
-                  <Icon className="w-5 h-5" />
-                  <span className="text-[10px] font-medium leading-none">{item.name}</span>
+                  <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                  <span className="whitespace-nowrap text-[11px] font-medium leading-none">{item.name}</span>
                 </button>
               );
             }
 
             if (item.href.includes('#')) {
               return (
-                <a
-                  key={item.name}
-                  href={item.href}
-                  className="relative flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-all text-cb-gray-dark dark:text-cb-gray hover:text-cb-purple dark:hover:text-cb-purple hover:bg-cb-purple/10"
-                >
-                  <Icon className="w-5 h-5" />
-                  <span className="text-[10px] font-medium leading-none">{item.name}</span>
+                <a key={item.name} href={item.href} className={mobileItemClass(false)}>
+                  <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                  <span className="whitespace-nowrap text-[11px] font-medium leading-none">{item.name}</span>
                 </a>
               );
             }
@@ -145,14 +159,11 @@ export default function Header() {
               <Link
                 key={item.name}
                 to={item.href}
-                className={`relative flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-all ${
-                  isActive
-                    ? 'text-cb-purple bg-cb-purple/10'
-                    : 'text-cb-gray-dark dark:text-cb-gray hover:text-cb-purple dark:hover:text-cb-purple hover:bg-cb-purple/10'
-                }`}
+                className={mobileItemClass(isActive)}
+                aria-current={isActive ? 'page' : undefined}
               >
-                <Icon className="w-5 h-5" />
-                <span className="text-[10px] font-medium leading-none">{item.name}</span>
+                <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                <span className="whitespace-nowrap text-[11px] font-medium leading-none">{item.name}</span>
               </Link>
             );
           })}

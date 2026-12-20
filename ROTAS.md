@@ -1,65 +1,50 @@
-# Rotas do Site - Café Bugado
+# Rotas do site — Café Bugado
 
-Este documento lista todas as rotas disponíveis no site.
+Rotas, navegação e links externos do site oficial. O roteamento usa o **TanStack Router v1** com rotas definidas em código, em [src/main.tsx](src/main.tsx).
 
-## 📍 Rotas Principais
+## Rotas
 
-| Rota | Descrição | Componente |
-|------|-----------|------------|
-| `/` | Página inicial com Hero e Features | [Home.tsx](src/pages/Home.tsx) |
-| `/*` (qualquer outra) | Página 404 personalizada | [NotFound.tsx](src/pages/NotFound.tsx) |
+| Rota | Componente | O que mostra |
+|---|---|---|
+| `/` | [Home](src/pages/Home.tsx) | Hero (com o modal de canais) e "O que você encontra no Café Bugado" |
+| `/eventos` | [EventsPage](src/pages/EventsPage.tsx) → [Events](src/components/home/Events.tsx) | Próximos eventos, lidos do Supabase |
+| `/comunidade` | [CommunityPage](src/pages/CommunityPage.tsx) | Membros cadastrados, busca e filtros (a partir de 50 membros), modal "Atualizar meu perfil" |
+| `/comunidade/$id` | [MemberProfile](src/pages/MemberProfile.tsx) | Perfil de um membro |
+| `/contato` | [ContactPage](src/pages/ContactPage.tsx) → [Contact](src/components/home/Contact.tsx) | Canais de contato e formulário |
+| qualquer outra | [NotFound](src/pages/NotFound.tsx) | Página 404 |
 
-> **Nota:** Eventos, Desafios, Blog, Comunidade e Contato ainda não possuem páginas. Os itens do menu exibem um indicador de cadeado e tooltip "Em breve" ao serem clicados.
+Todas as rotas, inclusive a 404, aparecem dentro do layout raiz ([RootLayout](src/components/layout/RootLayout.tsx)), com header, rodapé e a barra inferior no celular.
 
-## 🧭 Navegação
+### Estados de cada página
 
-### Desktop
-Menu horizontal no header com os seguintes links:
+| Página | Estados |
+|---|---|
+| `/eventos` | carregando, erro, vazio, lista (até 9 eventos) e "Ver mais eventos" quando há mais |
+| `/comunidade` | carregando, erro com "Tentar novamente", vazio ou sem resultado na busca, lista |
+| `/comunidade/$id` | carregando, membro não encontrado, perfil |
+| `/contato` | formulário, erros por campo, enviando; o resultado do envio aparece num toast |
 
-- **Início** → `/`
-- **Eventos** → `#` (Em breve)
-- **Desafios** → `#` (Em breve)
-- **Blog** → `#` (Em breve)
-- **Comunidade** → `#` (Em breve)
-- **Contato** → `#` (Em breve)
-
-### Mobile
-Barra de navegação flutuante na parte inferior da tela (`fixed bottom-4`), com ícone + nome para cada item. Itens "Em breve" exibem um ícone de cadeado e, ao toque, mostram tooltip "Em breve" por 2 segundos.
-
-## 🔧 Configuração
-
-As rotas são gerenciadas no arquivo [main.tsx](src/main.tsx) através de um sistema simples baseado em `window.location.pathname`.
-
-### Como funciona:
+## Como funciona
 
 ```tsx
-const path = window.location.pathname;
+// src/main.tsx (resumo)
+const rootRoute = createRootRoute({ component: RootLayout });
 
-const getPage = () => {
-  if (path !== '/') {
-    // Sem header/footer na 404
-    return (
-      <div className="min-h-screen bg-light-bg dark:bg-dark-bg ...">
-        <NotFound />
-      </div>
-    );
-  }
+const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: Home });
+const eventosRoute = createRoute({ getParentRoute: () => rootRoute, path: '/eventos', component: EventsPage });
+// ... contato, comunidade, comunidade/$id
 
-  return (
-    <div className="min-h-screen bg-light-bg dark:bg-dark-bg ...">
-      <Header />
-      <main>
-        <Home />
-      </main>
-      <Footer />
-    </div>
-  );
-};
+// 404: rota "splat" — no TanStack Router v1 é `$`, não `*`
+const notFoundRoute = createRoute({ getParentRoute: () => rootRoute, path: '$', component: NotFound });
+
+const routeTree = rootRoute.addChildren([indexRoute, contatoRoute, eventosRoute, comunidadeRoute, membroRoute, notFoundRoute]);
+const router = createRouter({ routeTree });
 ```
 
-### Configuração da Vercel
-
-O arquivo [vercel.json](vercel.json) garante que rotas desconhecidas sejam servidas pelo `index.html`, preservando o pathname para que o JS identifique a rota 404:
+- **404:** a rota `$` captura qualquer caminho que nenhuma outra rota atendeu, inclusive caminhos com várias partes (`/a/b/c`, `/comunidade/abc/extra`). Rotas estáticas e com parâmetro têm prioridade sobre ela. Não troque `$` por `*`: o TanStack trata `*` como texto literal e cai no "Not Found" padrão.
+- **Rolagem:** o componente `ScrollToTop`, dentro do `RootLayout`, volta ao topo a cada mudança de rota.
+- **Item ativo no menu:** `/` só fica ativo na página inicial. As outras rotas ficam ativas também nas subpáginas, então "Comunidade" continua destacado em `/comunidade/$id`.
+- **Vercel:** o [vercel.json](vercel.json) entrega o `index.html` para qualquer caminho que não seja um arquivo, e o roteador resolve a rota no navegador:
 
 ```json
 {
@@ -70,50 +55,126 @@ O arquivo [vercel.json](vercel.json) garante que rotas desconhecidas sejam servi
 }
 ```
 
-## ➕ Adicionando Novas Rotas
+## Página da comunidade
 
-Para adicionar uma nova rota:
+Duas rotas leem a tabela `community_members` pelo cliente `supabaseCommunity` ([src/lib/supabaseCommunity.ts](src/lib/supabaseCommunity.ts)), que usa as variáveis `VITE_SUPABASE_COMMUNITY_URL` e `VITE_SUPABASE_COMMUNITY_ANON_KEY`. As duas só leem; nada é gravado no banco pelo site.
 
-1. **Crie a página** em `src/pages/NomeDaPagina.tsx`
-2. **Importe e adicione** no `main.tsx` dentro do `if` ou `switch`
-3. **Adicione o link** no array `navItems` do `Header.tsx` (remova o `badge` para ativar)
+### `/comunidade` — lista de membros
 
-### Exemplo:
+[CommunityPage.tsx](src/pages/CommunityPage.tsx)
+
+- **Dados:** todos os membros, do cadastro mais recente para o mais antigo. Campos lidos: `id`, `full_name`, `city`, `uf`, `interest_area`, `job_title`, `experience_level`, `availability`, `linkedin_url`, `github_url`, `portfolio_url` e `whatsapp`.
+- **Cabeçalho:** título "Nossa comunidade" e dois botões:
+  - "Quero fazer parte da comunidade" abre `https://talentos.cafebugado.com.br/` em nova aba;
+  - "Atualizar meu perfil" abre o [UpdateProfileModal](src/components/ui/UpdateProfileModal.tsx).
+- **Busca e filtros:** só aparecem a partir de **50 membros**, junto com o contador "N membros cadastrados".
+  - A busca procura em nome, cidade e cargo, sem diferenciar maiúsculas.
+  - O filtro de área usa a lista `INTEREST_AREAS` (Front-end, Back-end, Full Stack, Mobile, UI/UX, DevOps, QA, Dados, IA, Segurança, Outro).
+  - O filtro de nível usa `EXPERIENCE_LEVELS` (Iniciante, Júnior, Pleno, Sênior, Estudante, Transição de carreira).
+  - Um ponto roxo no botão "Filtros" indica que há filtro ativo.
+- **Card do membro:** o card inteiro é um link para `/comunidade/$id`.
+  - O avatar vem do GitHub (`avatars.githubusercontent.com/{usuário}`, tirado de `github_url`); sem GitHub, ou se a imagem falhar, aparecem as iniciais do nome.
+  - A linha de links (LinkedIn, GitHub, WhatsApp, portfólio) só aparece quando o membro tem pelo menos um. O WhatsApp vira `https://wa.me/55{números}`.
+- **Estados:**
+
+| Estado | Quando | O que aparece |
+|---|---|---|
+| Carregando | enquanto a consulta não volta | 8 cards de esqueleto (`aria-busy`) |
+| Erro | o Supabase devolve erro ou a rede falha | "Não foi possível carregar os membros" e o botão "Tentar novamente", que repete a consulta (`role="alert"`) |
+| Vazio | a lista vem vazia ou a busca e os filtros não encontram ninguém | "Nenhum membro encontrado" |
+| Lista | há membros | grade de 1 a 4 colunas, conforme a largura da tela |
+
+Com a rede fora do ar, o erro leva alguns segundos para aparecer, porque o cliente do Supabase tenta de novo antes de desistir. Não trate falha de carregamento como lista vazia: são estados diferentes.
+
+### `/comunidade/$id` — perfil do membro
+
+[MemberProfile.tsx](src/pages/MemberProfile.tsx)
+
+- **Dados:** um membro pelo `id` da URL (`.eq('id', id).single()`), com os mesmos campos da lista e mais o `about`.
+- **Conteúdo:**
+  - link "Voltar para a comunidade";
+  - avatar, nome, cargo, cidade e UF;
+  - selo de disponibilidade: verde para "Disponível para trabalho", âmbar para "Aberto a oportunidades", neutro para os demais valores;
+  - botões de LinkedIn, GitHub, WhatsApp e portfólio, quando existem;
+  - seção "Sobre", só quando há `about`;
+  - "Informações profissionais": área de interesse, nível, cargo, localização e disponibilidade.
+- **Estados:** carregando (esqueleto); membro não encontrado, com o botão "Voltar para a comunidade"; perfil. Um `id` inexistente e uma falha na consulta caem no mesmo estado de "não encontrado".
+- **Menu:** "Comunidade" continua destacado nesta rota.
+- **404:** `/comunidade/abc/extra` (mais de um nível) não é perfil; vai para a página 404.
+
+### Modal "Atualizar meu perfil"
+
+[UpdateProfileModal.tsx](src/components/ui/UpdateProfileModal.tsx) não altera o banco. Ele monta um pedido de atualização e o envia por e-mail pela rota `/api/contact` (Resend), com o assunto "[Contato] Atualizar perfil de {nome}". A equipe aplica a mudança manualmente.
+
+1. **Identificação:** nome e e-mail, validados com Zod.
+2. **Seleção:** quais campos mudar (nome, cidade, UF, cargo, área, nível, disponibilidade, LinkedIn, GitHub, portfólio, WhatsApp). Pelo menos um é obrigatório.
+3. **Novos valores:** um campo para cada item escolhido; todos precisam estar preenchidos.
+4. **Concluído:** tela de confirmação. Erros de envio aparecem num toast.
+
+Como `/api/contact` é uma função da Vercel, o envio não funciona no `pnpm dev`; para testar localmente, use `vercel dev`.
+
+## Navegação
+
+Os itens vêm do array `navItems` em [Header.tsx](src/components/layout/Header.tsx).
+
+| Item | Destino | Situação |
+|---|---|---|
+| Início | `/` | ativo |
+| Eventos | `/eventos` | ativo |
+| Desafios | — | "Em breve" |
+| Blog | — | "Em breve" |
+| Comunidade | `/comunidade` | ativo |
+| Contato | `/contato` | ativo |
+
+- **Desktop:** menu no header fixo. Os itens "Em breve" ficam em cinza com cadeado, têm `aria-disabled="true"`, não navegam e mostram a dica "Em breve" no hover ou no foco.
+- **Celular:** barra flutuante na parte de baixo da tela, com ícone e nome de cada item. Os itens "Em breve" mostram a dica por 2 segundos ao toque.
+
+### Rodapé
+
+[Footer.tsx](src/components/layout/Footer.tsx), visível só no desktop (no celular aparecem apenas as redes e o ano):
+
+- **Navegação:** Início, Eventos, Comunidade e Contato com link; Sobre e Blog como "Em breve".
+- **Recursos:** Podcast (link externo); Artigos, Tutoriais, Newsletter e Vagas como "Em breve".
+- **Contato:** o botão "Enviar mensagem" abre o modal de contato. Em `/contato`, ele rola até o formulário da página.
+
+## Links externos
+
+| Onde | Destino |
+|---|---|
+| Hero → "Entrar na Comunidade" | Modal com Discord, WhatsApp e Telegram |
+| Hero → "Ver projetos da comunidade" | `https://eventos.cafebugado.com.br/` |
+| Card de evento → "Ver evento" | `VITE_EVENTOS_BASE_URL` + `/eventos/{id}` |
+| `/eventos` → "Ver mais eventos" | `VITE_EVENTOS_BASE_URL` + `/eventos` |
+| `/comunidade` → "Quero fazer parte da comunidade" | `https://talentos.cafebugado.com.br/` |
+| Rodapé e `/contato` | Redes sociais, e-mail e WhatsApp da comunidade |
+
+## Adicionando uma rota
+
+1. Crie a página em `src/pages/NomeDaPagina.tsx`. Siga o padrão de página do [STYLE_GUIDE.md](STYLE_GUIDE.md#cabeçalho-de-página): contêiner `max-w-site`, cabeçalho com `cursor-mark` e respiros `pt-28 md:pt-32 pb-20 md:pb-24`. Use as classes e os tokens do Tailwind 4: não existe `tailwind.config.js`, e um token novo (cor, raio, sombra) entra no `@theme` de [src/index.css](src/index.css), como explica a seção [Tailwind 4](STYLE_GUIDE.md#tailwind-4) do STYLE_GUIDE.
+2. Em [src/main.tsx](src/main.tsx), crie a rota e inclua-a em `rootRoute.addChildren([...])`:
 
 ```tsx
-// 1. Criar src/pages/Eventos.tsx
-export default function Eventos() {
-  return (
-    <div className="min-h-screen pt-20 pb-16">
-      <h1>Eventos</h1>
-    </div>
-  );
-}
+import Desafios from './pages/Desafios.tsx';
 
-// 2. Importar e adicionar no main.tsx
-import Eventos from './pages/Eventos.tsx';
+const desafiosRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/desafios',
+  component: Desafios,
+});
 
-// Dentro de getPage(), antes do if (path !== '/'):
-if (path === '/eventos') {
-  return (
-    <div className="min-h-screen bg-light-bg dark:bg-dark-bg ...">
-      <Header />
-      <main><Eventos /></main>
-      <Footer />
-    </div>
-  );
-}
-
-// 3. No Header.tsx, remover o badge do item Eventos:
-{ name: 'Eventos', href: '/eventos', icon: Calendar }
-// (sem badge: 'Em breve')
+const routeTree = rootRoute.addChildren([
+  indexRoute, contatoRoute, eventosRoute, comunidadeRoute, membroRoute, desafiosRoute, notFoundRoute,
+]);
 ```
 
-## 📱 Responsividade
+3. No `navItems` do [Header.tsx](src/components/layout/Header.tsx), troque o `href` do item para a nova rota e remova o `badge: 'Em breve'`:
 
-- **Mobile**: Barra flutuante no bottom com ícones (sem hamburger menu)
-- **Tablet/Desktop**: Menu horizontal no header
+```tsx
+{ name: 'Desafios', href: '/desafios', icon: Zap },
+```
+
+4. Se o item também aparece no rodapé como "Em breve", troque `href: null` pela rota em [Footer.tsx](src/components/layout/Footer.tsx).
 
 ---
 
-**Última atualização:** 2026-02-22
+**Última atualização:** 2026-12-20

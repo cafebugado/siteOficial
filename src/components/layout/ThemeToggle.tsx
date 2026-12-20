@@ -1,31 +1,29 @@
 import { Moon, Sun } from 'lucide-react';
-import { useTheme } from '../../context/ThemeContext';
+import { useTheme } from '../../context/theme';
 
 export default function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
-  
+  const isDark = theme === 'dark';
+
   return (
     <button
       onClick={toggleTheme}
-      className="relative h-10 w-10 rounded-full bg-transparent p-1 transition-colors hover:bg-gray-200/20 focus:outline-none"
-      aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+      className="relative grid place-items-center h-9 w-9 rounded-control text-fg-2 transition-colors hover:bg-raised hover:text-fg"
+      aria-label={isDark ? 'Mudar para o tema claro' : 'Mudar para o tema escuro'}
+      title={isDark ? 'Tema claro' : 'Tema escuro'}
     >
-      <div className="relative h-full w-full overflow-hidden rounded-full">
-        <span
-          className={`absolute inset-0 flex transform items-center justify-center transition-transform duration-500 ${
-            theme === 'dark' ? 'translate-y-0' : 'translate-y-full'
-          }`}
-        >
-          <Moon className="h-5 w-5 text-white" />
-        </span>
-        <span
-          className={`absolute inset-0 flex transform items-center justify-center transition-transform duration-500 ${
-            theme === 'dark' ? '-translate-y-full' : 'translate-y-0'
-          }`}
-        >
-          <Sun className="h-5 w-5 text-cb-purple" />
-        </span>
-      </div>
+      <Moon
+        strokeWidth={1.75}
+        className={`col-start-1 row-start-1 h-[18px] w-[18px] transition-[opacity,rotate] duration-200 ${
+          isDark ? 'opacity-100 rotate-0' : 'opacity-0 -rotate-45'
+        }`}
+      />
+      <Sun
+        strokeWidth={1.75}
+        className={`col-start-1 row-start-1 h-[18px] w-[18px] transition-[opacity,rotate] duration-200 ${
+          isDark ? 'opacity-0 rotate-45' : 'opacity-100 rotate-0'
+        }`}
+      />
     </button>
   );
 }

@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useEffectEvent } from 'react'
 import { X, ArrowRight, ArrowLeft, CheckCircle, UserCog } from 'lucide-react'
 import { z } from 'zod'
 import { toast } from 'sonner'
+import { buttonClasses, fieldClasses, fieldErrorClasses, labelClasses } from './styles'
 
 const UPDATABLE_FIELDS: { key: string; label: string; placeholder: string; type?: string }[] = [
   { key: 'full_name', label: 'Nome completo', placeholder: 'Ex: Maria Silva' },
@@ -22,12 +23,7 @@ const identitySchema = z.object({
   email: z.string().email('Email inválido'),
 })
 
-const inputClass = (hasError?: boolean) =>
-  `w-full px-4 py-3 rounded-lg bg-light-bg dark:bg-dark-bg border text-light-text dark:text-dark-text placeholder-cb-gray text-body focus:outline-none focus:ring-2 focus:ring-cb-purple/50 focus:border-cb-purple transition-colors ${
-    hasError
-      ? 'border-cb-red focus:ring-cb-red/50 focus:border-cb-red'
-      : 'border-cb-gray-light dark:border-border-dark-subtle'
-  }`
+const inputClass = (hasError?: boolean) => fieldClasses(!!hasError)
 
 interface Props {
   isOpen: boolean
@@ -50,9 +46,12 @@ export default function UpdateProfileModal({ isOpen, onClose }: Props) {
     return () => { document.body.style.overflow = '' }
   }, [isOpen])
 
+  // Sempre chama a versão atual de handleClose, sem recriar o listener a cada render
+  const onEscape = useEffectEvent(() => handleClose())
+
   useEffect(() => {
     if (!isOpen) return
-    const handleKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') handleClose() }
+    const handleKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') onEscape() }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [isOpen])
@@ -159,24 +158,24 @@ export default function UpdateProfileModal({ isOpen, onClose }: Props) {
       aria-modal="true"
       aria-label="Atualizar perfil"
     >
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={handleClose} />
+      <div className="absolute inset-0 bg-black/50 animate-fadeIn" onClick={handleClose} />
 
-      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-cb-gray-light dark:border-border-dark-subtle bg-light-bg dark:bg-dark-bg shadow-2xl">
+      <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-panel border border-line bg-surface shadow-float animate-rise">
 
         {step === 'done' ? (
-          <div className="flex flex-col items-center justify-center gap-4 px-8 py-16 text-center">
-            <div className="flex items-center justify-center w-16 h-16 rounded-full bg-cb-purple/10 dark:bg-cb-purple/20">
-              <CheckCircle className="w-8 h-8 text-cb-purple" />
+          <div className="flex flex-col items-center justify-center gap-3 px-8 py-14 text-center">
+            <div className="mb-1 grid h-12 w-12 place-items-center rounded-full bg-positive/10">
+              <CheckCircle className="h-6 w-6 text-positive" strokeWidth={1.75} />
             </div>
-            <h2 className="text-xl font-bold text-light-text dark:text-dark-text">
+            <h2 className="text-h3 text-fg">
               Solicitação enviada!
             </h2>
-            <p className="text-cb-gray text-sm max-w-xs">
-              Recebemos seu pedido de atualização e entraremos em contato pelo email <strong>{email}</strong> em breve.
+            <p className="max-w-xs text-sm leading-6 text-fg-2">
+              Recebemos seu pedido de atualização e entraremos em contato pelo email <strong className="font-medium text-fg">{email}</strong> em breve.
             </p>
             <button
               onClick={handleClose}
-              className="mt-2 text-xs text-cb-gray hover:text-cb-purple transition-colors"
+              className={`${buttonClasses('secondary', 'sm')} mt-3`}
             >
               Fechar
             </button>
@@ -184,23 +183,23 @@ export default function UpdateProfileModal({ isOpen, onClose }: Props) {
         ) : (
           <>
             {/* Header */}
-            <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 border-b border-cb-gray-light dark:border-border-dark-subtle bg-light-bg dark:bg-dark-bg">
-              <div className="flex items-center gap-3">
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-surface px-6 py-4">
+              <div className="flex min-w-0 items-center gap-2">
                 {step !== 'identity' && (
                   <button
                     onClick={() => setStep(step === 'fill' ? 'select' : 'identity')}
-                    className="flex items-center justify-center w-8 h-8 rounded-lg text-cb-gray hover:text-light-text dark:hover:text-dark-text hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                    className="-ml-2 grid h-8 w-8 shrink-0 place-items-center rounded-control text-fg-3 transition-colors hover:bg-raised hover:text-fg"
                     aria-label="Voltar"
                   >
-                    <ArrowLeft className="w-5 h-5" />
+                    <ArrowLeft className="h-[18px] w-[18px]" strokeWidth={1.75} />
                   </button>
                 )}
-                <div>
-                  <h2 className="text-lg font-bold text-light-text dark:text-dark-text flex items-center gap-2">
-                    <UserCog className="w-5 h-5 text-cb-purple" />
+                <div className="min-w-0">
+                  <h2 className="flex items-center gap-2 text-h4 text-fg">
+                    <UserCog className="h-[18px] w-[18px] text-fg-3" strokeWidth={1.75} />
                     Atualizar perfil
                   </h2>
-                  <p className="text-xs text-cb-gray mt-0.5">
+                  <p className="mt-0.5 text-meta text-fg-3">
                     {step === 'identity' && 'Informe seus dados de contato'}
                     {step === 'select' && 'Escolha o que deseja alterar'}
                     {step === 'fill' && 'Informe os novos valores'}
@@ -209,28 +208,26 @@ export default function UpdateProfileModal({ isOpen, onClose }: Props) {
               </div>
               <button
                 onClick={handleClose}
-                className="flex items-center justify-center w-8 h-8 rounded-lg text-cb-gray hover:text-light-text dark:hover:text-dark-text hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-control text-fg-3 transition-colors hover:bg-raised hover:text-fg"
                 aria-label="Fechar modal"
               >
-                <X className="w-5 h-5" />
+                <X className="h-[18px] w-[18px]" strokeWidth={1.75} />
               </button>
             </div>
 
             {/* Step indicator */}
-            <div className="flex items-center gap-1 px-6 pt-4">
+            <div className="flex items-center gap-1.5 px-6 pt-5" aria-hidden="true">
               {(['identity', 'select', 'fill'] as const).map((s, i) => (
-                <div key={s} className="flex items-center gap-1">
-                  <div
-                    className={`w-2 h-2 rounded-full transition-colors ${
-                      step === s
-                        ? 'bg-cb-purple'
-                        : i < ['identity', 'select', 'fill'].indexOf(step)
-                        ? 'bg-cb-purple/40'
-                        : 'bg-cb-gray-light dark:bg-[#26262C]'
-                    }`}
-                  />
-                  {i < 2 && <div className="w-6 h-px bg-cb-gray-light dark:bg-[#26262C]" />}
-                </div>
+                <div
+                  key={s}
+                  className={`h-1 flex-1 rounded-full transition-colors ${
+                    step === s
+                      ? 'bg-accent-ink'
+                      : i < ['identity', 'select', 'fill'].indexOf(step)
+                      ? 'bg-accent-ink/40'
+                      : 'bg-raised'
+                  }`}
+                />
               ))}
             </div>
 
@@ -238,14 +235,15 @@ export default function UpdateProfileModal({ isOpen, onClose }: Props) {
               {/* Step 1 — identity */}
               {step === 'identity' && (
                 <div className="flex flex-col gap-4">
-                  <p className="text-sm text-cb-gray-dark dark:text-cb-gray">
+                  <p className="text-sm leading-6 text-fg-2">
                     Para processar sua solicitação, precisamos confirmar quem você é.
                   </p>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-medium text-cb-gray-dark dark:text-cb-gray">
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="perfil-nome" className={labelClasses}>
                       Seu nome completo
                     </label>
                     <input
+                      id="perfil-nome"
                       type="text"
                       value={name}
                       onChange={(e) => { setName(e.target.value); setIdentityErrors((p) => ({ ...p, name: undefined })) }}
@@ -253,14 +251,15 @@ export default function UpdateProfileModal({ isOpen, onClose }: Props) {
                       className={inputClass(!!identityErrors.name)}
                     />
                     {identityErrors.name && (
-                      <span className="text-cb-red text-xs px-1">{identityErrors.name}</span>
+                      <span className={fieldErrorClasses}>{identityErrors.name}</span>
                     )}
                   </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-medium text-cb-gray-dark dark:text-cb-gray">
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="perfil-email" className={labelClasses}>
                       Seu email de cadastro
                     </label>
                     <input
+                      id="perfil-email"
                       type="email"
                       value={email}
                       onChange={(e) => { setEmail(e.target.value); setIdentityErrors((p) => ({ ...p, email: undefined })) }}
@@ -268,15 +267,15 @@ export default function UpdateProfileModal({ isOpen, onClose }: Props) {
                       className={inputClass(!!identityErrors.email)}
                     />
                     {identityErrors.email && (
-                      <span className="text-cb-red text-xs px-1">{identityErrors.email}</span>
+                      <span className={fieldErrorClasses}>{identityErrors.email}</span>
                     )}
                   </div>
                   <button
                     onClick={handleIdentityNext}
-                    className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-gradient-primary text-white font-semibold text-button hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
+                    className={`${buttonClasses('primary', 'md')} mt-2 w-full`}
                   >
                     Continuar
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
                   </button>
                 </div>
               )}
@@ -284,24 +283,24 @@ export default function UpdateProfileModal({ isOpen, onClose }: Props) {
               {/* Step 2 — select fields */}
               {step === 'select' && (
                 <div className="flex flex-col gap-4">
-                  <p className="text-sm text-cb-gray-dark dark:text-cb-gray">
+                  <p className="text-sm leading-6 text-fg-2">
                     Selecione os campos que você deseja atualizar:
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {UPDATABLE_FIELDS.map((field) => (
                       <label
                         key={field.key}
-                        className={`flex items-center gap-3 px-4 py-3 rounded-lg border cursor-pointer transition-colors select-none ${
+                        className={`flex h-11 cursor-pointer select-none items-center gap-3 rounded-control border px-3 transition-colors ${
                           selectedFields.has(field.key)
-                            ? 'border-cb-purple bg-cb-purple/10 text-cb-purple'
-                            : 'border-cb-gray-light dark:border-[#26262C] bg-light-card dark:bg-dark-card text-light-text dark:text-dark-text hover:border-cb-purple/50'
+                            ? 'border-accent-ink/50 bg-accent/5 text-fg'
+                            : 'border-line bg-surface text-fg-2 hover:border-line-strong hover:text-fg'
                         }`}
                       >
                         <input
                           type="checkbox"
                           checked={selectedFields.has(field.key)}
                           onChange={() => toggleField(field.key)}
-                          className="accent-cb-purple w-4 h-4 shrink-0"
+                          className="h-4 w-4 shrink-0 accent-[rgb(var(--accent))]"
                         />
                         <span className="text-sm font-medium">{field.label}</span>
                       </label>
@@ -310,10 +309,10 @@ export default function UpdateProfileModal({ isOpen, onClose }: Props) {
                   <button
                     onClick={handleSelectNext}
                     disabled={selectedFields.size === 0}
-                    className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-gradient-primary text-white font-semibold text-button hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+                    className={`${buttonClasses('primary', 'md')} mt-2 w-full`}
                   >
-                    Continuar ({selectedFields.size} campo{selectedFields.size !== 1 ? 's' : ''})
-                    <ArrowRight className="w-4 h-4" />
+                    <span className="tabular-nums">Continuar ({selectedFields.size} campo{selectedFields.size !== 1 ? 's' : ''})</span>
+                    <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
                   </button>
                 </div>
               )}
@@ -321,15 +320,16 @@ export default function UpdateProfileModal({ isOpen, onClose }: Props) {
               {/* Step 3 — fill new values */}
               {step === 'fill' && (
                 <div className="flex flex-col gap-4">
-                  <p className="text-sm text-cb-gray-dark dark:text-cb-gray">
+                  <p className="text-sm leading-6 text-fg-2">
                     Informe os novos valores para cada campo selecionado:
                   </p>
                   {selectedList.map((field) => (
-                    <div key={field.key} className="flex flex-col gap-1">
-                      <label className="text-xs font-medium text-cb-gray-dark dark:text-cb-gray">
+                    <div key={field.key} className="flex flex-col gap-1.5">
+                      <label htmlFor={`perfil-${field.key}`} className={labelClasses}>
                         {field.label}
                       </label>
                       <input
+                        id={`perfil-${field.key}`}
                         type={field.type ?? 'text'}
                         value={fieldValues[field.key] ?? ''}
                         onChange={(e) =>
@@ -343,11 +343,11 @@ export default function UpdateProfileModal({ isOpen, onClose }: Props) {
                   <button
                     onClick={handleSubmit}
                     disabled={isLoading}
-                    className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-gradient-primary text-white font-semibold text-button hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+                    className={`${buttonClasses('primary', 'md')} mt-2 w-full`}
                   >
                     {isLoading ? (
                       <>
-                        <svg className="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <svg className="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                         </svg>
@@ -356,7 +356,7 @@ export default function UpdateProfileModal({ isOpen, onClose }: Props) {
                     ) : (
                       <>
                         Enviar solicitação
-                        <ArrowRight className="w-4 h-4" />
+                        <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
                       </>
                     )}
                   </button>
