@@ -52,7 +52,6 @@ src/
 │   └── ui/
 │       ├── styles.ts          # Classes compartilhadas de botão e campo
 │       ├── BrandIcons.tsx     # Ícones de GitHub, LinkedIn e Instagram (fora da lucide-react 1)
-│       ├── Button.tsx
 │       ├── LinkButton.tsx
 │       ├── ContactModal.tsx
 │       ├── UpdateProfileModal.tsx

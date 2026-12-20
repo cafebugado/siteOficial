@@ -281,13 +281,13 @@ Profundidade:
 
 ### Botões
 
-Todo botão e link com cara de botão usa `buttonClasses(variant, size)`, de `src/components/ui/styles.ts`, diretamente ou pelos componentes `Button` e `LinkButton`.
+Todo botão e link com cara de botão usa `buttonClasses(variant, size)`, de `src/components/ui/styles.ts`, diretamente ou pelo componente `LinkButton`.
 
 ```tsx
 // caminho relativo ao arquivo, ex.: em src/pages/
-import { Button, LinkButton, buttonClasses } from '../components/ui';
+import { LinkButton, buttonClasses } from '../components/ui';
 
-<Button variant="primary">Enviar</Button>
+<button type="submit" className={buttonClasses('primary', 'md')}>Enviar</button>
 <LinkButton href="https://..." variant="outline" external>Ver projetos</LinkButton>
 <a href="..." className={buttonClasses('secondary', 'sm')}>LinkedIn</a>
 ```
@@ -309,7 +309,7 @@ import { Button, LinkButton, buttonClasses } from '../components/ui';
 Regras:
 - No máximo uma ação principal e uma secundária lado a lado.
 - No celular, os botões de topo de página ocupam a largura toda (`w-full sm:w-auto`).
-- `Button` com `isLoading` mostra o spinner e "Carregando...". Botões de envio mostram o spinner com o próprio texto de envio ("Enviando...").
+- Botões de envio, enquanto enviam, ficam `disabled` e mostram o spinner (`animate-spin`, 16px) com o próprio texto de envio ("Enviando..."), como no formulário de [Contact.tsx](src/components/home/Contact.tsx).
 - Hover muda a cor; pressionar reduz para `scale-[0.98]`. Nada de levantar o botão no hover.
 
 ### Campos de formulário
