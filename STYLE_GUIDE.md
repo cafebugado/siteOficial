@@ -5,19 +5,20 @@ Referência visual do site oficial. Os valores aqui são os que estão no códig
 ## Índice
 
 1. [Direção](#direção)
-2. [Cores](#cores)
-3. [Tipografia](#tipografia)
-4. [Espaçamento e layout](#espaçamento-e-layout)
-5. [Raio e profundidade](#raio-e-profundidade)
-6. [Ícones](#ícones)
-7. [Componentes](#componentes)
-8. [Estados de tela](#estados-de-tela)
-9. [Página da comunidade](#página-da-comunidade)
-10. [Movimento](#movimento)
-11. [Acessibilidade](#acessibilidade)
-12. [Texto da interface](#texto-da-interface)
-13. [Responsividade](#responsividade)
-14. [Evite](#evite)
+2. [Tailwind 4](#tailwind-4)
+3. [Cores](#cores)
+4. [Tipografia](#tipografia)
+5. [Espaçamento e layout](#espaçamento-e-layout)
+6. [Raio e profundidade](#raio-e-profundidade)
+7. [Ícones](#ícones)
+8. [Componentes](#componentes)
+9. [Estados de tela](#estados-de-tela)
+10. [Página da comunidade](#página-da-comunidade)
+11. [Movimento](#movimento)
+12. [Acessibilidade](#acessibilidade)
+13. [Texto da interface](#texto-da-interface)
+14. [Responsividade](#responsividade)
+15. [Evite](#evite)
 
 ---
 
@@ -28,6 +29,79 @@ Referência visual do site oficial. Os valores aqui são os que estão no códig
 - **Universo:** a mesa do dev de madrugada, com xícara de café, papel e um terminal aberto. Neutros em tom de café com leite e espresso, e o roxo do mascote como único destaque.
 - **Momentos de destaque:** o terminal do Hero (com o mascote apoiado na janela), as imagens reais dos eventos e os avatares dos membros. A riqueza visual fica nesses pontos; o resto da interface é discreto.
 - **Assinatura:** o cursor de terminal `▋` roxo e estático no fim do título principal de cada página (classe `cursor-mark`). Só ali.
+
+## Tailwind 4
+
+O projeto usa o **Tailwind CSS 4** pelo plugin `@tailwindcss/vite` (em [vite.config.ts](vite.config.ts)). Não há `tailwind.config.js` nem PostCSS: toda a configuração fica em [src/index.css](src/index.css).
+
+### Onde ficam os tokens
+
+`src/index.css` tem três partes, nesta ordem:
+
+1. **`@theme inline { ... }`:** os tokens do Tailwind. Cada variável vira um grupo de classes:
+
+| Prefixo da variável | Gera | Exemplo |
+|---|---|---|
+| `--color-*` | `bg-*`, `text-*`, `border-*`, `ring-*`, `fill-*`... | `--color-surface` → `bg-surface` |
+| `--font-*` | `font-*` | `--font-mono` → `font-mono` |
+| `--text-*` (com `--line-height`, `--font-weight`, `--letter-spacing`) | `text-*` | `--text-h1` → `text-h1` |
+| `--radius-*` | `rounded-*` | `--radius-card` → `rounded-card` |
+| `--shadow-*` | `shadow-*` | `--shadow-float` → `shadow-float` |
+| `--container-*` | `max-w-*` | `--container-site` → `max-w-site` |
+| `--default-transition-duration` e `--default-transition-timing-function` | padrão de todo `transition-*` | 150ms e a curva do projeto |
+
+2. **`:root` e `.dark`:** os valores que mudam com o tema, em canais RGB sem `rgb()` (`--canvas: 247 244 238;`). As cores do `@theme` apontam para eles (`--color-canvas: rgb(var(--canvas));`).
+3. **Estilos globais e classes próprias:** `@layer base`, animações e `cursor-mark`.
+
+O `inline` do `@theme` faz cada classe usar `rgb(var(--canvas))` diretamente. Por isso, ela acompanha a troca de `:root` para `.dark` sem precisar de `dark:`. Sem o `inline`, a cor seria resolvida uma vez só, na raiz.
+
+### Adicionando um token
+
+Uma cor que muda com o tema precisa de duas linhas:
+
+```css
+@theme inline {
+  --color-info: rgb(var(--info));      /* gera bg-info, text-info, border-info... */
+}
+
+:root { --info: 37 99 235; }           /* tema claro */
+.dark { --info: 96 165 250; }          /* tema escuro */
+```
+
+Uma cor fixa, como as do terminal, vai direto no `@theme`: `--color-espresso: #1a1512;`. Prefira sempre um token a um valor solto no JSX (`text-[#2563EB]`).
+
+### Opacidade
+
+O modificador `/N` funciona em qualquer token, inclusive nos que vêm de variáveis: `bg-accent/5`, `border-accent-ink/40`, `bg-canvas/85`. No v4, ele é calculado com `color-mix()`. Os valores são os mesmos de antes, mas o navegador os mostra em `oklab`.
+
+### Tema escuro
+
+A variante `dark:` vem de `@custom-variant dark (&:is(.dark *));` e segue a classe `.dark` que o `ThemeContext` põe no `<html>`. Como os tokens já mudam sozinhos, `dark:` só é necessária para exceções, como `dark:shadow-none` nos cards.
+
+### Camadas e CSS próprio
+
+No v4, as classes do Tailwind ficam em camadas CSS (`@layer`), e **CSS fora de camada vence qualquer classe**, seja qual for a especificidade.
+
+- **Estilos globais** (seletores de elemento, `:focus-visible`, `::selection`) vão em `@layer base`. Assim, uma classe como `focus-visible:outline-hidden` ainda consegue sobrescrevê-los.
+- **Classes próprias** (`animate-rise`, `cursor-mark`...) ficam fora de camada de propósito: elas devem vencer as utilitárias no mesmo elemento.
+- **Compatibilidade com o v3:** o `@layer base` também mantém a cor de borda padrão do v3 (em vez de `currentcolor`) e o cursor de mão em botões, que o v4 deixou de aplicar.
+
+### Diferenças do v3 que afetam o código
+
+| No v3 | No v4 | Observação |
+|---|---|---|
+| `outline-none` | `outline-hidden` | `outline-none` agora remove o contorno até no modo de alto contraste |
+| `outline` | `outline-solid` | |
+| `!border-accent` | `border-accent!` | O `!` de importância vai no fim |
+| `shadow-sm`, `blur-sm`, `rounded-sm` | `shadow-xs`, `blur-xs`, `rounded-xs` | A escala desceu um degrau; prefira os tokens do projeto (`shadow-soft`, `rounded-control`) |
+| `ring` (3px) | `ring-3` | `ring` sozinho agora tem 1px; aqui usamos sempre `ring-2` |
+| `z-[9999]`, `min-h-[100svh]` | `z-9999`, `min-h-svh` | Valores que viraram classe |
+| `transition-[opacity,transform]` com `translate-*`, `scale-*` ou `rotate-*` | `transition-[opacity,translate]` (ou `scale`, `rotate`) | No v4, essas classes usam as propriedades CSS `translate`, `scale` e `rotate`, não `transform`. `transition-transform` cobre as quatro |
+| `hover:` em qualquer dispositivo | `hover:` só onde há mouse | No celular, o hover não "gruda" depois do toque |
+
+### Navegadores
+
+O v4 usa `@layer`, `@property` e `color-mix()`. O site exige **Safari 16.4+, Chrome 111+ ou Firefox 128+**.
 
 ## Cores
 
@@ -445,11 +519,11 @@ Segue o padrão de [modais](#modais), com três passos indicados por barras `h-1
 
 ## Movimento
 
-Uma curva para tudo: `cubic-bezier(0.22, 1, 0.36, 1)`. Ela é o easing padrão das transições do Tailwind neste projeto (classe `ease-out` ou nenhuma), e `--ease` no CSS.
+Uma curva para tudo: `cubic-bezier(0.22, 1, 0.36, 1)`. Ela é o easing padrão das transições do Tailwind neste projeto (`--default-transition-timing-function` no `@theme`; classe `ease-out` ou nenhuma), e `--ease` nas animações do CSS.
 
 | Uso | Duração |
 |---|---|
-| Hover, foco, troca de cor | 150ms (padrão do `transition-*`) |
+| Hover, foco, troca de cor | 150ms (padrão do `transition-*`, em `--default-transition-duration`) |
 | Tooltips, troca de ícone do tema | 200ms |
 | Entrada de conteúdo (`animate-rise`, `animate-fadeIn`) | 400ms |
 | Escalonamento entre cards | 50ms, no máximo 6 itens |
@@ -461,14 +535,14 @@ Classes disponíveis em `src/index.css`:
 - `animate-wordRotate`: a palavra que troca no Hero.
 
 Regras:
-- Anime só `color`, `background-color`, `border-color`, `opacity` e `transform`. Nomeie as propriedades (`transition-colors`, `transition-[opacity,transform]`). Nada de `transition-all`.
+- Anime só `color`, `background-color`, `border-color`, `opacity` e movimento (`translate`, `scale`, `rotate`). Nomeie as propriedades (`transition-colors`, `transition-[opacity,translate]`, `transition-transform`). No Tailwind 4, `transition-[...,transform]` não anima as classes `translate-*`, `scale-*` e `rotate-*` (veja [Tailwind 4](#tailwind-4)). Nada de `transition-all`.
 - Sem loops: nada de flutuar, pulsar (exceto skeletons de carregamento), brilhar ou piscar.
 - Sem `hover:scale` e sem `hover:-translate-y`. A seta de um link pode andar 2px (`group-hover:translate-x-0.5`).
 - `prefers-reduced-motion` desliga todas as animações: a palavra do Hero fica fixa em "devs" (`.word-static`) e a rolagem suave é desativada.
 
 ## Acessibilidade
 
-- O foco visível vem do CSS global (`:focus-visible`, contorno 2px em `accent-ink`). Não use `focus:outline-hidden` sem colocar um substituto. A regra global fica em `@layer base`, então as classes do Tailwind conseguem sobrescrevê-la; CSS novo e global também deve ir para `@layer base`, senão ele vence as classes.
+- O foco visível vem do CSS global (`:focus-visible`, contorno 2px em `accent-ink`). Não use `focus:outline-hidden` sem colocar um substituto. A regra global fica em `@layer base`, então as classes do Tailwind conseguem sobrescrevê-la; CSS novo e global também deve ir para `@layer base`, senão ele vence as classes (veja [Camadas e CSS próprio](#camadas-e-css-próprio)).
 - Contraste: texto principal e secundário passam de 4,5:1 nos dois temas; `text-fg-3` fica perto de 4,5:1 e é só para metadados.
 - Ícones só de imagem levam `aria-label` (redes sociais, fechar, voltar ao topo).
 - Itens indisponíveis levam `aria-disabled="true"`; a página atual leva `aria-current="page"`.
