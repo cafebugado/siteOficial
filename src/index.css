@@ -1,6 +1,114 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+/* Tema escuro pela classe .dark no <html> (ThemeContext) */
+@custom-variant dark (&:is(.dark *));
+
+/*
+  Tokens do Tailwind. `inline` faz as classes usarem rgb(var(--canvas)) etc.
+  diretamente, então elas acompanham a troca de tema feita pelas variáveis
+  de :root e .dark mais abaixo.
+*/
+@theme inline {
+  --color-canvas: rgb(var(--canvas));
+  --color-deep: rgb(var(--deep));
+  --color-surface: rgb(var(--surface));
+  --color-raised: rgb(var(--raised));
+
+  --color-fg-2: rgb(var(--fg-2));
+  --color-fg-3: rgb(var(--fg-3));
+  --color-fg: rgb(var(--fg));
+
+  --color-line: rgb(var(--fg) / 0.08);
+  --color-line-strong: rgb(var(--fg) / 0.16);
+
+  --color-accent: rgb(var(--accent));
+  --color-accent-hover: rgb(var(--accent-hover));
+  --color-accent-ink: rgb(var(--accent-ink));
+
+  --color-positive: rgb(var(--positive));
+  --color-negative: rgb(var(--negative));
+  --color-warning: rgb(var(--warning));
+
+  --color-espresso: #1a1512;
+  --color-espresso-bar: #221c18;
+  --color-espresso-line: #2e2621;
+  --color-espresso-text: #e8dfd3;
+  --color-espresso-muted: #9c8f80;
+  --color-espresso-green: #7fd1a0;
+  --color-espresso-amber: #e0a96d;
+  --color-espresso-violet: #b9a2fb;
+  --color-espresso-red: #f08a80;
+
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --text-h1: 2.25rem;
+  --text-h1--line-height: 2.625rem;
+  --text-h1--font-weight: 500;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h2: 1.75rem;
+  --text-h2--line-height: 2.25rem;
+  --text-h2--font-weight: 500;
+  --text-h2--letter-spacing: -0.01em;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.75rem;
+  --text-h3--font-weight: 500;
+  --text-h4: 1.125rem;
+  --text-h4--line-height: 1.625rem;
+  --text-h4--font-weight: 500;
+  --text-large: 1.0625rem;
+  --text-large--line-height: 1.75rem;
+  --text-large--font-weight: 400;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5rem;
+  --text-body--font-weight: 400;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.25rem;
+  --text-label--font-weight: 500;
+  --text-meta: 0.75rem;
+  --text-meta--line-height: 1rem;
+  --text-meta--font-weight: 400;
+  --text-button: 0.9375rem;
+  --text-button--line-height: 1.5rem;
+  --text-button--font-weight: 500;
+
+  --radius-tag: 6px;
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-panel: 20px;
+
+  --shadow-soft: 0 1px 2px rgb(31 27 22 / 0.05);
+  --shadow-float: 0 8px 24px rgb(31 27 22 / 0.08);
+  --shadow-inset-top: inset 0 1px 0 rgb(255 255 255 / 0.12);
+
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --default-transition-duration: 150ms;
+
+  --container-site: 75rem;
+}
+
+/*
+  Compatibilidade com o Tailwind 3:
+  - a cor padrão de borda virou `currentcolor` no v4; mantemos a do v3 para
+    bordas sem cor explícita;
+  - o v4 tirou o cursor de mão dos botões; mantemos o comportamento do v3.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
 
 /* ============================================
    CAFÉ BUGADO — tokens de interface
@@ -47,29 +155,36 @@
   color-scheme: dark;
 }
 
-html {
-  scroll-behavior: smooth;
-  background-color: rgb(var(--canvas));
-  color: rgb(var(--fg));
-}
+/*
+  Estilos globais na camada base: assim as classes do Tailwind (camada
+  utilities) continuam podendo sobrescrevê-los, como no Tailwind 3.
+  Ex.: `focus-visible:outline-hidden` nos campos e no card de membro.
+*/
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: rgb(var(--canvas));
+    color: rgb(var(--fg));
+  }
 
-body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  font-feature-settings: 'cv11', 'ss01';
-  background-color: inherit;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-feature-settings: 'cv11', 'ss01';
+    background-color: inherit;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-::selection {
-  background-color: rgb(var(--accent) / 0.22);
-}
+  ::selection {
+    background-color: rgb(var(--accent) / 0.22);
+  }
 
-/* Foco visível só para teclado, dentro da paleta */
-:focus-visible {
-  outline: 2px solid rgb(var(--accent-ink));
-  outline-offset: 2px;
-  border-radius: 6px;
+  /* Foco visível só para teclado, dentro da paleta */
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent-ink));
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
 }
 
 /* ============================================

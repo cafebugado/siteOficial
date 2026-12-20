@@ -58,7 +58,7 @@ function ComunidadeButton() {
 
       {open && createPortal(
         <div
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4 animate-fadeIn"
+          className="fixed inset-0 z-9999 flex items-center justify-center bg-black/50 p-4 animate-fadeIn"
           onClick={() => setOpen(false)}
         >
           <div
@@ -101,7 +101,7 @@ function ComunidadeButton() {
                     {icon}
                   </span>
                   <span className="text-body font-medium">{label}</span>
-                  <ArrowRight className="ml-auto h-4 w-4 text-fg-3 transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-fg" strokeWidth={1.75} />
+                  <ArrowRight className="ml-auto h-4 w-4 text-fg-3 transition-[color,translate] group-hover:translate-x-0.5 group-hover:text-fg" strokeWidth={1.75} />
                 </a>
               ))}
             </div>
@@ -155,7 +155,7 @@ export default function Hero() {
   );
 
   return (
-    <section id="home" className="relative flex min-h-[100svh] items-center pt-24 pb-16 md:pt-28 md:pb-24">
+    <section id="home" className="relative flex min-h-svh items-center pt-24 pb-16 md:pt-28 md:pb-24">
       <div className="mx-auto w-full max-w-site px-4 md:px-8">
         <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
           <div className="animate-rise">

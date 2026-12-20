@@ -3,7 +3,7 @@ import { LinkButton } from '../components/ui';
 
 export default function NotFound() {
   return (
-    <section className="flex min-h-[100svh] items-center justify-center px-4 pt-24 pb-28 md:pb-24">
+    <section className="flex min-h-svh items-center justify-center px-4 pt-24 pb-28 md:pb-24">
       <div className="w-full max-w-xl text-center animate-rise">
         {/* 404 */}
         <p className="select-none font-mono text-[96px] font-medium leading-none tracking-[-0.04em] text-fg sm:text-[144px]" aria-hidden="true">

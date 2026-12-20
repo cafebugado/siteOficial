@@ -14,13 +14,13 @@ export default function ThemeToggle() {
     >
       <Moon
         strokeWidth={1.75}
-        className={`col-start-1 row-start-1 h-[18px] w-[18px] transition-[opacity,transform] duration-200 ${
+        className={`col-start-1 row-start-1 h-[18px] w-[18px] transition-[opacity,rotate] duration-200 ${
           isDark ? 'opacity-100 rotate-0' : 'opacity-0 -rotate-45'
         }`}
       />
       <Sun
         strokeWidth={1.75}
-        className={`col-start-1 row-start-1 h-[18px] w-[18px] transition-[opacity,transform] duration-200 ${
+        className={`col-start-1 row-start-1 h-[18px] w-[18px] transition-[opacity,rotate] duration-200 ${
           isDark ? 'opacity-0 rotate-45' : 'opacity-100 rotate-0'
         }`}
       />

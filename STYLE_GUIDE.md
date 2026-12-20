@@ -1,6 +1,6 @@
 # Café Bugado — Style Guide
 
-Referência visual do site oficial. Os valores aqui são os que estão no código: tokens em [tailwind.config.js](tailwind.config.js) e [src/index.css](src/index.css), e classes de controles em [src/components/ui/styles.ts](src/components/ui/styles.ts). Se um valor mudar no código, atualize este guia junto.
+Referência visual do site oficial. Os valores aqui são os que estão no código: tokens no bloco `@theme` de [src/index.css](src/index.css) (Tailwind 4), e classes de controles em [src/components/ui/styles.ts](src/components/ui/styles.ts). Se um valor mudar no código, atualize este guia junto.
 
 ## Índice
 
@@ -356,7 +356,7 @@ Aqui, a riqueza visual vem dos avatares reais dos membros. Não há ilustração
 </div>
 
 // Botão "Filtros": secondary md; aberto ou com filtro ativo, borda e texto em accent-ink
-<button aria-expanded={showFilters} className={`${buttonClasses('secondary', 'md')} ${ativo ? '!border-accent-ink/40 !text-accent-ink' : ''}`}>
+<button aria-expanded={showFilters} className={`${buttonClasses('secondary', 'md')} ${ativo ? 'border-accent-ink/40! text-accent-ink!' : ''}`}>
   <Filter className="h-4 w-4" strokeWidth={1.75} />
   Filtros
   {temFiltro && <span className="h-1.5 w-1.5 rounded-full bg-accent-ink" aria-label="filtros ativos" />}
@@ -377,7 +377,7 @@ Aqui, a riqueza visual vem dos avatares reais dos membros. Não há ilustração
     <Link
       to="/comunidade/$id"
       params={{ id: member.id }}
-      className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent-ink"
+      className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-hidden focus-visible:after:outline-solid focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent-ink"
     >
       {member.full_name}
     </Link>
@@ -468,7 +468,7 @@ Regras:
 
 ## Acessibilidade
 
-- O foco visível vem do CSS global (`:focus-visible`, contorno 2px em `accent-ink`). Não use `focus:outline-none` sem colocar um substituto.
+- O foco visível vem do CSS global (`:focus-visible`, contorno 2px em `accent-ink`). Não use `focus:outline-hidden` sem colocar um substituto. A regra global fica em `@layer base`, então as classes do Tailwind conseguem sobrescrevê-la; CSS novo e global também deve ir para `@layer base`, senão ele vence as classes.
 - Contraste: texto principal e secundário passam de 4,5:1 nos dois temas; `text-fg-3` fica perto de 4,5:1 e é só para metadados.
 - Ícones só de imagem levam `aria-label` (redes sociais, fechar, voltar ao topo).
 - Itens indisponíveis levam `aria-disabled="true"`; a página atual leva `aria-current="page"`.

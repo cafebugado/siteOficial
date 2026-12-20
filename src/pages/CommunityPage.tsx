@@ -126,7 +126,7 @@ function MemberCard({ member }: { member: Member }) {
             <Link
               to="/comunidade/$id"
               params={{ id: member.id }}
-              className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent-ink"
+              className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-hidden focus-visible:after:outline-solid focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent-ink"
             >
               {member.full_name}
             </Link>
@@ -182,7 +182,7 @@ function MemberCard({ member }: { member: Member }) {
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className={`${socialIconClass} hover:!text-positive`}
+            className={`${socialIconClass} hover:text-positive!`}
             aria-label={`WhatsApp de ${member.full_name}`}
           >
             <MessageCircle className="h-[18px] w-[18px]" strokeWidth={1.75} />
@@ -322,7 +322,7 @@ export default function CommunityPage() {
               onClick={() => setShowFilters(!showFilters)}
               aria-expanded={showFilters}
               className={`${buttonClasses('secondary', 'md')} ${
-                showFilters || hasActiveFilters ? '!border-accent-ink/40 !text-accent-ink' : ''
+                showFilters || hasActiveFilters ? 'border-accent-ink/40! text-accent-ink!' : ''
               }`}
             >
               <Filter className="h-4 w-4" strokeWidth={1.75} />
