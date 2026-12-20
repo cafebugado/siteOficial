@@ -72,9 +72,9 @@ Duas rotas leem a tabela `community_members` pelo cliente `supabaseCommunity` ([
   - O filtro de área usa a lista `INTEREST_AREAS` (Front-end, Back-end, Full Stack, Mobile, UI/UX, DevOps, QA, Dados, IA, Segurança, Outro).
   - O filtro de nível usa `EXPERIENCE_LEVELS` (Iniciante, Júnior, Pleno, Sênior, Estudante, Transição de carreira).
   - Um ponto roxo no botão "Filtros" indica que há filtro ativo.
-- **Card do membro:** o card inteiro é um link para `/comunidade/$id`.
-  - O avatar vem do GitHub (`avatars.githubusercontent.com/{usuário}`, tirado de `github_url`); sem GitHub, ou se a imagem falhar, aparecem as iniciais do nome.
-  - A linha de links (LinkedIn, GitHub, WhatsApp, portfólio) só aparece quando o membro tem pelo menos um. O WhatsApp vira `https://wa.me/55{números}`.
+- **Card do membro:** clicar ou tocar em qualquer ponto do card abre `/comunidade/$id`. O único link para o perfil é o nome, esticado sobre o card; as redes ficam acima dele (veja o [card de membro](src/components/ui/README.md#card-de-membro-membercard)).
+  - O avatar é o [MemberAvatar](src/components/ui/MemberAvatar.tsx) em 48px: a foto do GitHub (`avatars.githubusercontent.com/{usuário}`, tirado de `github_url`); sem GitHub, ou se a imagem falhar, as iniciais do nome.
+  - A linha de links (LinkedIn, GitHub, WhatsApp, portfólio) só aparece quando o membro tem pelo menos um. O WhatsApp vira `https://wa.me/55{números}`, montado por `getWhatsappUrl` de [src/lib/member.ts](src/lib/member.ts).
 - **Estados:**
 
 | Estado | Quando | O que aparece |
@@ -93,9 +93,9 @@ Com a rede fora do ar, o erro leva alguns segundos para aparecer, porque o clien
 - **Dados:** um membro pelo `id` da URL (`.eq('id', id).single()`), com os mesmos campos da lista e mais o `about`.
 - **Conteúdo:**
   - link "Voltar para a comunidade";
-  - avatar, nome, cargo, cidade e UF;
+  - avatar ([MemberAvatar](src/components/ui/MemberAvatar.tsx) em 96px, `size="lg"`), nome, cargo, cidade e UF;
   - selo de disponibilidade: verde para "Disponível para trabalho", âmbar para "Aberto a oportunidades", neutro para os demais valores;
-  - botões de LinkedIn, GitHub, WhatsApp e portfólio, quando existem;
+  - botões de LinkedIn, GitHub, WhatsApp e portfólio, quando existem (o WhatsApp usa o mesmo `getWhatsappUrl` da lista);
   - seção "Sobre", só quando há `about`;
   - "Informações profissionais": área de interesse, nível, cargo, localização e disponibilidade.
 - **Estados:** carregando (esqueleto); membro não encontrado, com o botão "Voltar para a comunidade"; perfil. Um `id` inexistente e uma falha na consulta caem no mesmo estado de "não encontrado".

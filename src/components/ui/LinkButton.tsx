@@ -1,12 +1,9 @@
 import { ReactNode, AnchorHTMLAttributes } from 'react';
 import { buttonClasses, ControlSize, ControlVariant } from './styles';
 
-export type LinkButtonVariant = ControlVariant;
-export type LinkButtonSize = ControlSize;
-
 interface LinkButtonProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
-  variant?: LinkButtonVariant;
-  size?: LinkButtonSize;
+  variant?: ControlVariant;
+  size?: ControlSize;
   children: ReactNode;
   fullWidth?: boolean;
   external?: boolean;

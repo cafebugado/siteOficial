@@ -8,13 +8,15 @@ O projeto não tem alias `@/`. Importe pelo caminho relativo:
 
 ```tsx
 // em src/pages/
-import { Button, LinkButton, buttonClasses } from '../components/ui';
+import { LinkButton, buttonClasses } from '../components/ui';
 
 // em src/components/home/ ou src/components/layout/
-import { LinkButton, buttonClasses } from '../ui';
+import { LinkButton, Spinner, buttonClasses } from '../ui';
 
-// o modal de perfil não está no index; importe direto
+// fora do index; importe direto do arquivo
 import UpdateProfileModal from '../components/ui/UpdateProfileModal';
+import MemberAvatar from '../components/ui/MemberAvatar';
+import { Github, Linkedin } from '../components/ui/BrandIcons';
 ```
 
 ## O que existe aqui
@@ -24,6 +26,7 @@ import UpdateProfileModal from '../components/ui/UpdateProfileModal';
 | [styles.ts](styles.ts) | `buttonClasses`, `fieldClasses`, `labelClasses`, `fieldErrorClasses` | Classes de botão e de campo usadas em todas as telas |
 | [LinkButton.tsx](LinkButton.tsx) | `LinkButton` | Link `<a>` com aparência de botão |
 | [BrandIcons.tsx](BrandIcons.tsx) | `Github`, `Linkedin`, `Instagram` | Ícones de marca que a lucide-react 1 removeu; mesmo desenho e mesmas props dos ícones do Lucide. Importe direto do arquivo |
+| [Spinner.tsx](Spinner.tsx) | `Spinner` | Spinner de 16px dos botões de envio; herda a cor do texto do botão |
 | [ContactModal.tsx](ContactModal.tsx) | `ContactModal` | Formulário de contato em modal (aberto pelo rodapé) |
 | [UpdateProfileModal.tsx](UpdateProfileModal.tsx) | `UpdateProfileModal` (default) | Pedido de atualização de perfil em três passos (página da comunidade) |
 | [MemberAvatar.tsx](MemberAvatar.tsx) | `MemberAvatar` (default) | Foto do GitHub do membro ou as iniciais, em 48px (card) ou 96px (perfil) |
@@ -231,6 +234,7 @@ O caminho de `dev` até `prod` (PR, aprovação e merge commit) está no README,
 | `LinkButton` | `/` (botões do Hero) e a página 404 |
 | `ContactModal` | Botão "Enviar mensagem" do rodapé, no desktop, em qualquer página |
 | `UpdateProfileModal` | `/comunidade`, botão "Atualizar meu perfil" |
+| `Spinner` | O estado de envio de `/contato`, do modal de contato e do modal "Atualizar meu perfil" |
 | Card de membro | `/comunidade`, com e sem redes preenchidas |
 | `MemberAvatar` ou `src/lib/member.ts` | `/comunidade` e `/comunidade/$id`, com membros com e sem GitHub (foto e iniciais) e com e sem WhatsApp |
 
