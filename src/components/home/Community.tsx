@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Github, Linkedin, Twitter, MessageCircle, ThumbsUp } from 'lucide-react';
+import { MessageCircle, ThumbsUp } from 'lucide-react';
+import { Github, Linkedin, Twitter } from '../ui/BrandIcons';
 
 interface MemberCardProps {
   name: string;

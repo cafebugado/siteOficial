@@ -199,7 +199,7 @@ Profundidade:
 
 ## Ícones
 
-- Um só conjunto: **Lucide React**. Ícones de marca que o Lucide não tem (Discord, WhatsApp, Telegram) são SVGs com `fill="currentColor"`.
+- Um só conjunto: **Lucide React**. A versão 1 do Lucide não tem ícones de marca: GitHub, LinkedIn, Instagram e Twitter ficam em [BrandIcons.tsx](src/components/ui/BrandIcons.tsx), com o desenho do Lucide antigo e as mesmas props; Discord, WhatsApp e Telegram são SVGs com `fill="currentColor"`.
 - Tamanhos: `h-4 w-4` (16px) dentro de botões e metadados; `h-[18px] w-[18px]` em navegação, redes sociais e cabeçalhos de modal; `h-6 w-6` só nos estados vazios e de erro.
 - Traço `strokeWidth={1.75}` (`1.5` nos ícones grandes de estado).
 - Cor do papel de texto, quase sempre `text-fg-3` ou `text-fg-2`. Ícones não ganham cor própria; o roxo só aparece no item ativo.
