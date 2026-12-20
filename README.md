@@ -9,12 +9,12 @@ Site oficial da comunidade **Café Bugado**, um espaço para desenvolvedores, de
 | Camada | Tecnologia |
 |---|---|
 | Framework | React 18 + TypeScript |
-| Build | Vite 5 |
+| Build | Vite 8 |
 | Roteamento | TanStack Router v1 |
 | Estilização | Tailwind CSS v3 |
 | Ícones | Lucide React |
-| Banco de dados | Supabase (eventos) |
-| E-mail | Resend |
+| Banco de dados | Supabase (eventos e membros da comunidade, somente leitura) |
+| E-mail | Resend (função serverless em `api/contact.js`) |
 | Notificações | Sonner |
 | Validação | Zod |
 | Deploy | Vercel |
@@ -22,36 +22,57 @@ Site oficial da comunidade **Café Bugado**, um espaço para desenvolvedores, de
 
 ---
 
+## Documentação do projeto
+
+| Documento | Conteúdo |
+|---|---|
+| [STYLE_GUIDE.md](STYLE_GUIDE.md) | Direção visual, tokens de cor, tipografia, espaçamento, componentes, estados de tela e movimento |
+| [ROTAS.md](ROTAS.md) | Rotas, navegação, links externos e como adicionar uma rota |
+| [src/components/ui/README.md](src/components/ui/README.md) | Botões, classes de campo e modais reutilizáveis |
+
+---
+
 ## Estrutura do projeto
 
 ```
+api/
+└── contact.js                 # Envio de e-mail pelo Resend (formulário de contato e pedido de atualização de perfil)
 src/
 ├── components/
 │   ├── home/
-│   │   ├── Hero.tsx          # Seção principal com animações e terminal
-│   │   ├── Features.tsx      # Cards de funcionalidades da comunidade
-│   │   └── Events.tsx        # Listagem de eventos via Supabase
+│   │   ├── Hero.tsx           # Hero com terminal, mascote e modal de canais
+│   │   ├── Features.tsx       # "O que você encontra no Café Bugado"
+│   │   ├── Events.tsx         # Lista de eventos via Supabase (usada em /eventos)
+│   │   └── Contact.tsx        # Canais de contato e formulário (usado em /contato)
 │   ├── layout/
-│   │   ├── Header.tsx        # Navegação desktop + mobile bottom bar
-│   │   ├── Footer.tsx        # Rodapé com links e redes sociais
-│   │   └── ThemeToggle.tsx   # Botão de alternância light/dark
+│   │   ├── Header.tsx         # Navegação desktop + barra inferior no celular
+│   │   ├── Footer.tsx         # Rodapé, modal de contato e botão de voltar ao topo
+│   │   └── ThemeToggle.tsx    # Alternância entre tema claro e escuro
 │   └── ui/
+│       ├── styles.ts          # Classes compartilhadas de botão e campo
 │       ├── Button.tsx
 │       ├── LinkButton.tsx
+│       ├── ContactModal.tsx
+│       ├── UpdateProfileModal.tsx
 │       └── index.ts
 ├── context/
-│   └── ThemeContext.tsx       # Contexto de tema (light/dark)
+│   └── ThemeContext.tsx       # Tema claro/escuro (salvo no localStorage)
 ├── lib/
-│   └── supabase.ts            # Cliente Supabase configurado
+│   ├── supabase.ts            # Cliente Supabase — eventos
+│   └── supabaseCommunity.ts   # Cliente Supabase — membros da comunidade
 ├── pages/
-│   ├── Home.tsx               # Página inicial
-│   ├── EventsPage.tsx         # Página de eventos (/eventos)
-│   ├── ContactPage.tsx        # Página de contato (/contato)
-│   └── NotFound.tsx           # Página 404
-├── tokens/
-│   └── index.ts               # Design tokens
-└── main.tsx                   # Entry point + definição de rotas
+│   ├── Home.tsx               # /
+│   ├── EventsPage.tsx         # /eventos
+│   ├── CommunityPage.tsx      # /comunidade
+│   ├── MemberProfile.tsx      # /comunidade/$id
+│   ├── ContactPage.tsx        # /contato
+│   └── NotFound.tsx           # 404
+├── index.css                  # Variáveis de tema, foco, animações e scrollbar
+└── main.tsx                   # Entry point + definição das rotas
+tailwind.config.js             # Tokens visuais (cores, tipografia, raios, sombras, easing)
 ```
+
+Alguns arquivos em `src/pages/` e `src/components/home/` não estão ligados a nenhuma rota. A lista está em [ROTAS.md](ROTAS.md#arquivos-fora-das-rotas).
 
 ---
 
@@ -59,10 +80,22 @@ src/
 
 | Rota | Componente | Descrição |
 |---|---|---|
-| `/` | `Home` | Página inicial com Hero e Features |
-| `/eventos` | `EventsPage` | Listagem de eventos futuros da comunidade |
-| `/contato` | `ContactPage` | Formulário de contato |
-| `*` | `NotFound` | Página 404 personalizada |
+| `/` | `Home` | Hero e "O que você encontra no Café Bugado" |
+| `/eventos` | `EventsPage` | Próximos eventos da comunidade |
+| `/comunidade` | `CommunityPage` | Membros cadastrados, com busca e filtros a partir de 50 membros |
+| `/comunidade/$id` | `MemberProfile` | Perfil de um membro |
+| `/contato` | `ContactPage` | Canais de contato e formulário |
+| qualquer outra | `NotFound` | Página 404 (rota `$` do TanStack Router) |
+
+Detalhes de navegação e links externos em [ROTAS.md](ROTAS.md).
+
+---
+
+## Visual
+
+Neutros quentes em tom de café, nos temas claro e escuro, com o roxo do mascote como único destaque. O terminal do Hero e o cursor `▋` no fim dos títulos são a assinatura do site. As cores vêm de variáveis CSS em `src/index.css`, expostas como classes Tailwind (`bg-canvas`, `bg-surface`, `text-fg`, `text-fg-2`, `text-accent-ink`, `border-line`...), que já funcionam nos dois temas.
+
+Antes de criar ou alterar telas, leia o [STYLE_GUIDE.md](STYLE_GUIDE.md).
 
 ---
 
@@ -84,17 +117,21 @@ CONTACT_FROM_EMAIL=Nome do Projeto <onboarding@resend.dev>
 VITE_SUPABASE_URL=sua_url_aqui
 VITE_SUPABASE_ANON_KEY=sua_chave_anon_aqui
 
+# Supabase — projeto community_members (somente leitura)
+VITE_SUPABASE_COMMUNITY_URL=sua_url_aqui
+VITE_SUPABASE_COMMUNITY_ANON_KEY=sua_chave_anon_aqui
+
 # URL base da plataforma de eventos
 VITE_EVENTOS_BASE_URL=https://eventos.cafebugado.com.br
 ```
 
-> Nunca commite o arquivo `.env`. Ele já está no `.gitignore`.
+> Nunca commite o arquivo `.env`. Ele já está no `.gitignore`. As credenciais do Supabase são fornecidas pelo administrador do projeto.
 
 ---
 
-## Integração de Eventos (Supabase)
+## Integração de eventos (Supabase)
 
-Os eventos são lidos diretamente do banco de dados Supabase do projeto **agendas_eventos** usando a `anon key` (somente leitura). Nenhuma escrita é realizada por esta aplicação.
+Os eventos são lidos do projeto **agendas_eventos** com a `anon key` (somente leitura). Nenhuma escrita é feita por esta aplicação.
 
 ### Tabelas consumidas
 
@@ -108,10 +145,24 @@ Os eventos são lidos diretamente do banco de dados Supabase do projeto **agenda
 
 - Exibe apenas eventos **futuros** (a partir de hoje), ordenados pela data mais próxima
 - Mostra **9 eventos** por vez
-- Badge dinâmico na imagem do card: **Hoje** (pulsando) / **Amanhã** / **dia da semana** (para eventos em até 6 dias)
+- Selo na imagem do card: **Hoje** (em destaque) / **Amanhã** / **dia da semana** (para eventos em até 6 dias)
+- Cada tag mostra um ponto com a cor cadastrada no banco
 - Eventos sem tags recebem automaticamente a tag **Tech**
-- Cada card redireciona para `eventos.cafebugado.com.br/eventos/{id}`
-- O botão "Ver mais eventos" redireciona para `eventos.cafebugado.com.br/eventos`
+- Cada card abre `VITE_EVENTOS_BASE_URL/eventos/{id}`
+- O botão "Ver mais eventos" abre `VITE_EVENTOS_BASE_URL/eventos`
+- Estados de carregamento, erro e lista vazia
+
+---
+
+## Integração da comunidade (Supabase)
+
+Os membros são lidos da tabela `community_members` do projeto **community_members**, também com a `anon key` e sem escrita.
+
+- `/comunidade` lista os membros do mais recente para o mais antigo. Busca (nome, cidade, cargo) e filtros (área de interesse, nível) aparecem a partir de 50 membros.
+- Se a leitura falhar, a página mostra um estado de erro com "Tentar novamente", separado do estado de lista vazia.
+- O avatar vem do GitHub do membro. Sem GitHub, ou se a imagem falhar, aparecem as iniciais.
+- "Quero fazer parte da comunidade" leva ao cadastro em `talentos.cafebugado.com.br`.
+- "Atualizar meu perfil" não altera o banco: envia um pedido por e-mail via `/api/contact`, que a equipe aplica manualmente.
 
 ---
 
@@ -119,7 +170,7 @@ Os eventos são lidos diretamente do banco de dados Supabase do projeto **agenda
 
 ### Pré-requisitos
 
-- Node.js 18+
+- Node.js 20.19+ (o CI usa Node 20)
 - pnpm
 
 ### Instalação
@@ -135,6 +186,8 @@ pnpm dev
 ```
 
 Acesse em `http://localhost:5173`.
+
+> O envio de e-mail (`/api/contact`) é uma função serverless da Vercel e não roda no `pnpm dev`. Para testar o formulário localmente, use `vercel dev`.
 
 ### Build de produção
 

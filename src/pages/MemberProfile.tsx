@@ -9,8 +9,10 @@ import {
   MessageCircle,
   ArrowLeft,
   ExternalLink,
+  UserX,
 } from 'lucide-react'
 import { supabaseCommunity } from '../lib/supabaseCommunity'
+import { buttonClasses } from '../components/ui/styles'
 
 interface Member {
   id: string
@@ -51,10 +53,10 @@ function getWhatsappUrl(phone: string | null): string | null {
 
 function availabilityStyle(availability: string | null) {
   if (availability === 'Disponível para trabalho')
-    return 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+    return 'bg-positive/10 text-positive'
   if (availability === 'Aberto a oportunidades')
-    return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
-  return 'bg-cb-gray-light text-cb-gray-dark dark:bg-[#26262C] dark:text-cb-gray'
+    return 'bg-warning/10 text-warning'
+  return 'bg-raised text-fg-2'
 }
 
 function Avatar({ member }: { member: Member }) {
@@ -67,7 +69,7 @@ function Avatar({ member }: { member: Member }) {
         src={avatarUrl}
         alt={member.full_name}
         onError={() => setImgError(true)}
-        className="w-28 h-28 rounded-full object-cover border-4 border-light-card dark:border-dark-card shadow-lg relative"
+        className="relative h-24 w-24 rounded-full border-4 border-surface bg-raised object-cover"
       />
     )
   }
@@ -80,7 +82,7 @@ function Avatar({ member }: { member: Member }) {
     .toUpperCase()
 
   return (
-    <div className="w-28 h-28 rounded-full bg-gradient-primary flex items-center justify-center text-white font-bold text-3xl shadow-lg border-4 border-light-card dark:border-dark-card select-none">
+    <div className="grid h-24 w-24 select-none place-items-center rounded-full border-4 border-surface bg-raised text-2xl font-medium text-fg-2">
       {initials}
     </div>
   )
@@ -88,12 +90,15 @@ function Avatar({ member }: { member: Member }) {
 
 function InfoCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col gap-0.5 p-4 rounded-lg bg-light-bg dark:bg-dark-bg border border-cb-gray-light dark:border-[#26262C]">
-      <span className="text-xs text-cb-gray-dark dark:text-cb-gray">{label}</span>
-      <span className="font-medium text-light-text dark:text-dark-text">{value}</span>
+    <div className="flex flex-col gap-1 rounded-control border border-line bg-canvas p-4">
+      <span className="text-meta text-fg-3">{label}</span>
+      <span className="text-body font-medium text-fg">{value}</span>
     </div>
   )
 }
+
+const backLinkClass =
+  'inline-flex h-9 items-center gap-2 rounded-control text-sm text-fg-2 transition-colors hover:text-fg'
 
 export default function MemberProfile() {
   const { id } = useParams({ strict: false }) as { id: string }
@@ -124,13 +129,13 @@ export default function MemberProfile() {
 
   if (loading) {
     return (
-      <div className="min-h-screen pt-20 pb-16 bg-light-bg dark:bg-dark-bg">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <div className="h-8 w-32 rounded-lg bg-light-card dark:bg-dark-card animate-pulse" />
-          <div className="h-48 rounded-xl bg-light-card dark:bg-dark-card animate-pulse" />
-          <div className="grid grid-cols-2 gap-4">
+      <div className="min-h-screen pt-28 pb-20 md:pt-32 md:pb-24">
+        <div className="mx-auto max-w-3xl space-y-6 px-4 md:px-8" aria-busy="true" aria-label="Carregando perfil">
+          <div className="h-9 w-48 rounded-control bg-raised animate-pulse" />
+          <div className="h-64 rounded-panel border border-line bg-surface animate-pulse" />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-16 rounded-lg bg-light-card dark:bg-dark-card animate-pulse" />
+              <div key={i} className="h-[74px] rounded-control border border-line bg-surface animate-pulse" />
             ))}
           </div>
         </div>
@@ -140,13 +145,11 @@ export default function MemberProfile() {
 
   if (notFound || !member) {
     return (
-      <div className="min-h-screen pt-20 pb-16 bg-light-bg dark:bg-dark-bg flex flex-col items-center justify-center gap-4">
-        <p className="text-lg font-medium text-light-text dark:text-dark-text">Membro não encontrado.</p>
-        <Link
-          to="/comunidade"
-          className="flex items-center gap-2 text-cb-purple hover:underline text-sm"
-        >
-          <ArrowLeft className="w-4 h-4" />
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 pt-28 pb-20 text-center">
+        <UserX className="h-8 w-8 text-fg-3" strokeWidth={1.5} aria-hidden="true" />
+        <p className="text-h3 text-fg">Membro não encontrado</p>
+        <Link to="/comunidade" className={buttonClasses('outline', 'md')}>
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
           Voltar para a comunidade
         </Link>
       </div>
@@ -154,125 +157,106 @@ export default function MemberProfile() {
   }
 
   const whatsappUrl = getWhatsappUrl(member.whatsapp)
+  const socialButtonClass = buttonClasses('secondary', 'sm')
 
   return (
-    <div className="min-h-screen pt-20 pb-16 bg-light-bg dark:bg-dark-bg">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen pt-24 pb-20 md:pt-28 md:pb-24">
+      <div className="mx-auto max-w-3xl px-4 md:px-8">
 
         {/* Voltar */}
-        <Link
-          to="/comunidade"
-          className="inline-flex items-center gap-2 text-sm text-cb-gray-dark dark:text-cb-gray hover:text-cb-purple dark:hover:text-cb-purple transition-colors mb-8"
-        >
-          <ArrowLeft className="w-4 h-4" />
+        <Link to="/comunidade" className={`${backLinkClass} mb-6`}>
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
           Voltar para a comunidade
         </Link>
 
         {/* Hero do perfil */}
-        <div className="relative rounded-2xl overflow-hidden bg-light-card dark:bg-dark-card border border-cb-gray-light dark:border-[#26262C] mb-6">
-          {/* Banner degradê */}
-          <div className="h-28 bg-gradient-primary opacity-80" />
+        <div className="relative mb-6 overflow-hidden rounded-panel border border-line bg-surface shadow-soft dark:shadow-none animate-rise">
+          {/* Faixa superior */}
+          <div className="h-24 border-b border-line bg-raised" />
 
           {/* Avatar sobreposto */}
           <div className="px-6 pb-6">
-            <div className="-mt-14 mb-4">
+            <div className="-mt-12 mb-4">
               <Avatar member={member} />
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-              <div>
-                <h1 className="text-2xl font-bold text-light-text dark:text-dark-text">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="min-w-0">
+                <h1 className="text-h2 text-fg md:text-[32px] md:leading-[40px]">
                   {member.full_name}
+                  <span className="cursor-mark" aria-hidden="true" />
                 </h1>
                 {member.job_title && (
-                  <p className="flex items-center gap-1.5 text-cb-gray-dark dark:text-cb-gray mt-1">
-                    <Briefcase className="w-4 h-4 shrink-0" />
+                  <p className="mt-2 flex items-center gap-2 text-body text-fg-2">
+                    <Briefcase className="h-4 w-4 shrink-0 text-fg-3" strokeWidth={1.75} />
                     {member.job_title}
                   </p>
                 )}
-                <p className="flex items-center gap-1.5 text-cb-gray-dark dark:text-cb-gray mt-1">
-                  <MapPin className="w-4 h-4 shrink-0" />
+                <p className="mt-1 flex items-center gap-2 text-body text-fg-2">
+                  <MapPin className="h-4 w-4 shrink-0 text-fg-3" strokeWidth={1.75} />
                   {member.city}, {member.uf}
                 </p>
               </div>
 
               {/* Disponibilidade */}
               {member.availability && (
-                <span className={`self-start px-3 py-1 text-sm rounded-full font-medium whitespace-nowrap ${availabilityStyle(member.availability)}`}>
+                <span className={`self-start whitespace-nowrap rounded-tag px-2.5 py-1 text-sm font-medium ${availabilityStyle(member.availability)}`}>
                   {member.availability}
                 </span>
               )}
             </div>
 
             {/* Links sociais */}
-            <div className="flex flex-wrap items-center gap-3 mt-5 pt-5 border-t border-cb-gray-light dark:border-[#26262C]">
-              {member.linkedin_url && (
-                <a
-                  href={member.linkedin_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg border border-cb-gray-light dark:border-[#26262C] text-sm font-medium text-cb-gray-dark dark:text-cb-gray hover:border-cb-purple hover:text-cb-purple dark:hover:border-cb-purple dark:hover:text-cb-purple transition-colors"
-                >
-                  <Linkedin className="w-4 h-4" />
-                  LinkedIn
-                </a>
-              )}
-              {member.github_url && (
-                <a
-                  href={member.github_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg border border-cb-gray-light dark:border-[#26262C] text-sm font-medium text-cb-gray-dark dark:text-cb-gray hover:border-cb-purple hover:text-cb-purple dark:hover:border-cb-purple dark:hover:text-cb-purple transition-colors"
-                >
-                  <Github className="w-4 h-4" />
-                  GitHub
-                </a>
-              )}
-              {whatsappUrl && (
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg border border-cb-gray-light dark:border-[#26262C] text-sm font-medium text-cb-gray-dark dark:text-cb-gray hover:border-green-500 hover:text-green-500 dark:hover:border-green-400 dark:hover:text-green-400 transition-colors"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  WhatsApp
-                </a>
-              )}
-              {member.portfolio_url && (
-                <a
-                  href={member.portfolio_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg border border-cb-gray-light dark:border-[#26262C] text-sm font-medium text-cb-gray-dark dark:text-cb-gray hover:border-cb-purple hover:text-cb-purple dark:hover:border-cb-purple dark:hover:text-cb-purple transition-colors"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                  Portfólio
-                  <Globe className="w-3.5 h-3.5 opacity-50" />
-                </a>
-              )}
-            </div>
+            {(member.linkedin_url || member.github_url || whatsappUrl || member.portfolio_url) && (
+              <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-line pt-6">
+                {member.linkedin_url && (
+                  <a href={member.linkedin_url} target="_blank" rel="noopener noreferrer" className={socialButtonClass}>
+                    <Linkedin className="h-4 w-4" strokeWidth={1.75} />
+                    LinkedIn
+                  </a>
+                )}
+                {member.github_url && (
+                  <a href={member.github_url} target="_blank" rel="noopener noreferrer" className={socialButtonClass}>
+                    <Github className="h-4 w-4" strokeWidth={1.75} />
+                    GitHub
+                  </a>
+                )}
+                {whatsappUrl && (
+                  <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={socialButtonClass}>
+                    <MessageCircle className="h-4 w-4" strokeWidth={1.75} />
+                    WhatsApp
+                  </a>
+                )}
+                {member.portfolio_url && (
+                  <a href={member.portfolio_url} target="_blank" rel="noopener noreferrer" className={socialButtonClass}>
+                    <Globe className="h-4 w-4" strokeWidth={1.75} />
+                    Portfólio
+                    <ExternalLink className="h-3.5 w-3.5 text-fg-3" strokeWidth={1.75} />
+                  </a>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
         {/* Sobre */}
         {member.about && (
-          <div className="p-5 rounded-xl bg-light-card dark:bg-dark-card border border-cb-gray-light dark:border-[#26262C] mb-6">
-            <h2 className="text-sm font-semibold text-cb-gray-dark dark:text-cb-gray uppercase tracking-wide mb-3">
+          <section className="mb-6 rounded-card border border-line bg-surface p-6 shadow-soft dark:shadow-none">
+            <h2 className="mb-3 text-sm font-medium text-fg-3">
               Sobre
             </h2>
-            <p className="text-light-text dark:text-dark-text leading-relaxed whitespace-pre-line">
+            <p className="whitespace-pre-line text-body leading-7 text-fg">
               {member.about}
             </p>
-          </div>
+          </section>
         )}
 
         {/* Informações profissionais */}
-        <div className="p-5 rounded-xl bg-light-card dark:bg-dark-card border border-cb-gray-light dark:border-[#26262C]">
-          <h2 className="text-sm font-semibold text-cb-gray-dark dark:text-cb-gray uppercase tracking-wide mb-4">
+        <section className="rounded-card border border-line bg-surface p-6 shadow-soft dark:shadow-none">
+          <h2 className="mb-4 text-sm font-medium text-fg-3">
             Informações profissionais
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <InfoCard label="Área de interesse" value={member.interest_area} />
             {member.experience_level && (
               <InfoCard label="Nível de experiência" value={member.experience_level} />
@@ -285,7 +269,7 @@ export default function MemberProfile() {
               <InfoCard label="Disponibilidade" value={member.availability} />
             )}
           </div>
-        </div>
+        </section>
 
       </div>
     </div>

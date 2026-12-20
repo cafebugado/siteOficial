@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Calendar, CalendarDays, Clock, MapPin, ExternalLink, Monitor, Users } from 'lucide-react';
+import { AlertCircle, Calendar, CalendarDays, Clock, MapPin, ExternalLink, Monitor, Users } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { buttonClasses } from '../ui';
 
 interface Tag {
   id: string;
@@ -62,11 +63,27 @@ const periodoLabel: Record<string, string> = {
   Noturno: 'Noite',
 };
 
+const metaIconClass = 'h-4 w-4 shrink-0 text-fg-3';
+
 const modalidadeIcon = {
-  Online: <Monitor className="w-3.5 h-3.5" />,
-  Presencial: <Users className="w-3.5 h-3.5" />,
-  Híbrido: <Users className="w-3.5 h-3.5" />,
+  Online: <Monitor className={metaIconClass} strokeWidth={1.75} />,
+  Presencial: <Users className={metaIconClass} strokeWidth={1.75} />,
+  Híbrido: <Users className={metaIconClass} strokeWidth={1.75} />,
 };
+
+function DateBadge({ label }: { label: string }) {
+  return (
+    <span
+      className={`absolute top-3 left-3 rounded-tag px-2 py-1 text-meta font-medium ${
+        label === 'Hoje'
+          ? 'bg-accent text-white'
+          : 'border border-line bg-surface/90 text-fg backdrop-blur-sm'
+      }`}
+    >
+      {label}
+    </span>
+  );
+}
 
 function EventCard({ event }: { event: Evento }) {
   const dateLabel = getEventDateLabel(event.data_evento);
@@ -77,98 +94,96 @@ function EventCard({ event }: { event: Evento }) {
       href={eventoUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex flex-col h-full rounded-xl bg-white dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 hover:border-cb-purple/50 dark:hover:border-cb-purple/40 hover:shadow-lg dark:hover:shadow-cb-purple/20 transition-all hover:-translate-y-1 overflow-hidden animate-fadeIn">
+      className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface shadow-soft transition-colors hover:border-line-strong dark:shadow-none"
+    >
       {/* Imagem */}
       {event.imagem ? (
-        <div className="relative h-44 overflow-hidden bg-gray-100 dark:bg-gray-700 shrink-0">
+        <div className="relative h-44 shrink-0 overflow-hidden border-b border-line bg-raised">
           <img
             src={event.imagem}
             alt={event.nome}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            loading="lazy"
+            className="h-full w-full object-cover"
           />
-          {dateLabel && (
-            <span className={`absolute top-3 left-3 px-2 py-0.5 text-xs font-semibold rounded-full text-white ${dateLabel === 'Hoje' ? 'bg-cb-purple animate-pulse' : 'bg-cb-purple/80'}`}>
-              {dateLabel}
-            </span>
-          )}
+          {dateLabel && <DateBadge label={dateLabel} />}
         </div>
       ) : (
-        <div className="relative h-44 shrink-0 bg-gradient-to-br from-cb-purple/20 to-cb-purple-dark/20 flex items-center justify-center">
-          <Calendar className="w-12 h-12 text-cb-purple/40" />
-          {dateLabel && (
-            <span className={`absolute top-3 left-3 px-2 py-0.5 text-xs font-semibold rounded-full text-white ${dateLabel === 'Hoje' ? 'bg-cb-purple animate-pulse' : 'bg-cb-purple/80'}`}>
-              {dateLabel}
-            </span>
-          )}
+        <div className="relative flex h-44 shrink-0 items-center justify-center border-b border-line bg-raised">
+          <Calendar className="h-8 w-8 text-fg-3" strokeWidth={1.5} aria-hidden="true" />
+          {dateLabel && <DateBadge label={dateLabel} />}
         </div>
       )}
 
       {/* Conteúdo */}
-      <div className="flex flex-col flex-1 p-5 gap-3">
+      <div className="flex flex-1 flex-col gap-4 p-5">
         {/* Tags — sempre exibe ao menos "Tech" */}
-        <div className="flex flex-wrap gap-1.5 min-h-[22px]">
+        <div className="flex min-h-6 flex-wrap gap-1.5">
           {event.tags.length > 0 ? event.tags.map((tag) => (
             <span
               key={tag.id}
-              className="px-2 py-0.5 text-xs font-medium rounded-full text-white bg-cb-purple"
+              className="inline-flex h-6 items-center gap-1.5 rounded-tag bg-raised px-2 text-meta text-fg-2"
             >
+              <span
+                className="h-1.5 w-1.5 shrink-0 rounded-full bg-fg-3"
+                style={tag.cor ? { backgroundColor: tag.cor } : undefined}
+                aria-hidden="true"
+              />
               {tag.nome}
             </span>
           )) : (
-            <span className="px-2 py-0.5 text-xs font-medium rounded-full text-white bg-cb-purple">
+            <span className="inline-flex h-6 items-center gap-1.5 rounded-tag bg-raised px-2 text-meta text-fg-2">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent-ink" aria-hidden="true" />
               Tech
             </span>
           )}
         </div>
 
         {/* Título */}
-        <h3 className="text-base font-semibold text-gray-900 dark:text-white leading-snug line-clamp-2 min-h-[2.75rem]">
+        <h3 className="line-clamp-2 min-h-12 text-base font-medium leading-6 text-fg">
           {event.nome}
         </h3>
 
         {/* Metadados */}
-        <div className="flex flex-col gap-1.5 mt-auto text-xs text-gray-500 dark:text-gray-400">
-          <div className="flex items-center gap-1.5">
-            <Calendar className="w-3.5 h-3.5 shrink-0 text-cb-purple" />
+        <div className="mt-auto flex flex-col gap-2 text-sm text-fg-2">
+          <div className="flex items-center gap-2.5">
+            <Calendar className={metaIconClass} strokeWidth={1.75} />
             <span>{formatDateDisplay(event.data_evento)}</span>
           </div>
 
           {event.dia_semana && (
-            <div className="flex items-center gap-1.5">
-              <CalendarDays className="w-3.5 h-3.5 shrink-0 text-cb-purple" />
+            <div className="flex items-center gap-2.5">
+              <CalendarDays className={metaIconClass} strokeWidth={1.75} />
               <span>{event.dia_semana}</span>
             </div>
           )}
 
-          <div className="flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 shrink-0 text-cb-purple" />
-            <span>
+          <div className="flex items-center gap-2.5">
+            <Clock className={metaIconClass} strokeWidth={1.75} />
+            <span className="tabular-nums">
               {formatTime(event.horario)}
               {event.periodo && ` · ${periodoLabel[event.periodo] ?? event.periodo}`}
             </span>
           </div>
 
           {event.modalidade && (
-            <div className="flex items-center gap-1.5">
-              <span className="text-cb-purple">
-                {modalidadeIcon[event.modalidade as keyof typeof modalidadeIcon] ?? <Monitor className="w-3.5 h-3.5" />}
-              </span>
+            <div className="flex items-center gap-2.5">
+              {modalidadeIcon[event.modalidade as keyof typeof modalidadeIcon] ?? <Monitor className={metaIconClass} strokeWidth={1.75} />}
               <span>{event.modalidade}</span>
             </div>
           )}
 
           {event.cidade && (
-            <div className="flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 shrink-0 text-cb-purple" />
+            <div className="flex items-center gap-2.5">
+              <MapPin className={metaIconClass} strokeWidth={1.75} />
               <span>{event.cidade}{event.estado ? `/${event.estado}` : ''}</span>
             </div>
           )}
         </div>
 
         {/* CTA */}
-        <span className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-cb-purple group-hover:text-cb-purple-dark transition-colors">
+        <span className="inline-flex items-center gap-1.5 border-t border-line pt-4 text-sm font-medium text-accent-ink">
           Ver evento
-          <ExternalLink className="w-3.5 h-3.5" />
+          <ExternalLink className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} />
         </span>
       </div>
     </a>
@@ -220,38 +235,30 @@ export default function Events() {
   }, []);
 
   return (
-    <section id="eventos" className="py-12 md:py-20 bg-white dark:bg-dark-bg relative overflow-hidden">
-      {/* Background grid */}
-      <div className="absolute inset-0 opacity-5 dark:opacity-10">
-        <div className="h-full w-full bg-[linear-gradient(to_right,#8882_1px,transparent_1px),linear-gradient(to_bottom,#8882_1px,transparent_1px)] bg-[size:24px_24px]"></div>
-      </div>
-
-      {/* Blob decorations */}
-      <div className="absolute top-0 left-0 -translate-y-1/2 -translate-x-1/2 w-48 h-48 md:w-96 md:h-96 bg-gradient-to-br from-cb-purple/30 to-cb-purple-dark/30 rounded-full blur-3xl opacity-30 dark:opacity-20 pointer-events-none"></div>
-      <div className="absolute bottom-0 right-0 translate-y-1/2 translate-x-1/2 w-48 h-48 md:w-96 md:h-96 bg-gradient-to-br from-cb-purple/30 to-cb-purple-dark/30 rounded-full blur-3xl opacity-30 dark:opacity-20 pointer-events-none"></div>
-
-      <div className="container mx-auto px-4 relative z-10">
+    <section id="eventos" className="pt-12 pb-20 md:pt-16 md:pb-24">
+      <div className="mx-auto max-w-site px-4 md:px-8">
         {/* Header */}
-        <div className="max-w-3xl mx-auto text-center mb-10 md:mb-16 animate-fadeIn">
-          <h2 className="text-2xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-            <span className="block md:inline">Próximos</span>{' '}
-            <span className="bg-clip-text text-transparent bg-gradient-primary">Eventos</span>
-          </h2>
-          <p className="text-sm md:text-xl text-center text-gray-600 dark:text-gray-300">
+        <header className="mb-10 max-w-2xl md:mb-12">
+          <h1 className="text-h1 text-fg md:text-[44px] md:leading-[48px]">
+            Próximos eventos
+            <span className="cursor-mark" aria-hidden="true" />
+          </h1>
+          <p className="mt-4 text-large text-fg-2">
             Fique por dentro dos eventos da comunidade e não perca nenhuma novidade.
           </p>
-        </div>
+        </header>
 
         {/* Estados */}
         {loading && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Carregando eventos">
             {[...Array(3)].map((_, i) => (
-              <div key={i} className="rounded-xl bg-gray-100 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 overflow-hidden animate-pulse">
-                <div className="h-44 bg-gray-200 dark:bg-gray-700" />
-                <div className="p-5 space-y-3">
-                  <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-3/4" />
-                  <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-full" />
-                  <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-2/3" />
+              <div key={i} className="overflow-hidden rounded-card border border-line bg-surface animate-pulse">
+                <div className="h-44 bg-raised" />
+                <div className="space-y-3 p-5">
+                  <div className="h-6 w-16 rounded-tag bg-raised" />
+                  <div className="h-4 w-3/4 rounded-tag bg-raised" />
+                  <div className="h-3 w-full rounded-tag bg-raised" />
+                  <div className="h-3 w-2/3 rounded-tag bg-raised" />
                 </div>
               </div>
             ))}
@@ -259,37 +266,47 @@ export default function Events() {
         )}
 
         {!loading && error && (
-          <p className="text-center text-gray-500 dark:text-gray-400">
-            Não foi possível carregar os eventos. Tente novamente mais tarde.
-          </p>
+          <div className="rounded-card border border-dashed border-line-strong px-6 py-14 text-center">
+            <AlertCircle className="mx-auto mb-3 h-6 w-6 text-fg-3" strokeWidth={1.5} aria-hidden="true" />
+            <p className="text-body text-fg-2">
+              Não foi possível carregar os eventos. Tente novamente mais tarde.
+            </p>
+          </div>
         )}
 
         {!loading && !error && events.length === 0 && (
-          <p className="text-center text-gray-500 dark:text-gray-400">
-            Nenhum evento disponível no momento. Fique ligado!
-          </p>
+          <div className="rounded-card border border-dashed border-line-strong px-6 py-14 text-center">
+            <CalendarDays className="mx-auto mb-3 h-6 w-6 text-fg-3" strokeWidth={1.5} aria-hidden="true" />
+            <p className="text-body text-fg-2">
+              Nenhum evento disponível no momento. Fique ligado.
+            </p>
+          </div>
         )}
 
         {!loading && !error && events.length > 0 && (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+            <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
               {events.slice(0, visible).map((event, index) => (
-                <div key={event.id} className="h-full" style={{ animationDelay: `${index * 0.08}s` }}>
+                <div
+                  key={event.id}
+                  className="h-full animate-rise"
+                  style={{ animationDelay: `${Math.min(index, 5) * 50}ms` }}
+                >
                   <EventCard event={event} />
                 </div>
               ))}
             </div>
 
             {visible < events.length && (
-              <div className="flex justify-center mt-10">
+              <div className="mt-12 flex justify-center">
                 <a
                   href={`${EVENTOS_BASE_URL}/eventos`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-cb-purple/40 text-cb-purple font-semibold text-sm hover:bg-cb-purple hover:text-white transition-all duration-200"
+                  className={buttonClasses('outline', 'md')}
                 >
                   Ver mais eventos
-                  <ExternalLink className="w-4 h-4" />
+                  <ExternalLink className="h-4 w-4" strokeWidth={1.75} />
                 </a>
               </div>
             )}

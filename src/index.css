@@ -3,194 +3,182 @@
 @tailwind utilities;
 
 /* ============================================
-   CAFÉ BUGADO - STYLE GUIDE
+   CAFÉ BUGADO — tokens de interface
+   Neutros quentes (café com leite / espresso)
+   e o roxo do mascote como único acento.
+   Valores em canais RGB para o Tailwind.
    ============================================ */
 
 :root {
-  /* Café Bugado Colors - Purple Palette */
+  --canvas: 247 244 238;      /* #F7F4EE */
+  --deep: 240 235 226;        /* #F0EBE2 */
+  --surface: 253 251 247;     /* #FDFBF7 */
+  --raised: 239 233 223;      /* #EFE9DF */
+  --fg: 31 27 22;             /* #1F1B16 */
+  --fg-2: 94 85 74;           /* #5E554A */
+  --fg-3: 123 114 102;        /* #7B7266 */
+  --accent: 109 40 217;       /* #6D28D9 */
+  --accent-hover: 91 33 182;  /* #5B21B6 */
+  --accent-ink: 109 40 217;   /* #6D28D9 */
+  --positive: 22 163 74;
+  --negative: 220 38 38;
+  --warning: 180 83 9;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Legado — usados por componentes fora das rotas */
   --cb-purple: #8B5CF6;
   --cb-purple-dark: #6D28D9;
-  --cb-purple-deep: #4C1D95;
-
-  /* Café Bugado Colors - Neutrals */
-  --cb-white-soft: #F8F8FA;
-  --cb-white: #FFFFFF;
-  --cb-gray-light: #E7E7EB;
-  --cb-gray: #C4C4C9;
-  --cb-gray-dark: #3A3A3F;
-  --cb-black-soft: #1A1A1D;
-
-  /* Café Bugado Colors - Accents */
-  --cb-pink: #F472B6;
-  --cb-blue: #60A5FA;
-  --cb-green: #34D399;
-  --cb-red: #EF4444;
-
-  /* Componentes - Cores específicas */
-  --badge-green-text: #059669;
-  --badge-red-text: #B91C1C;
-  --border-dark-subtle: #26262C;
-
-  /* Light Mode Theme */
   --light-bg: #F8F8FA;
-  --light-card: #FFFFFF;
   --light-text: #1A1A1D;
-  --light-action: #8B5CF6;
-
-  /* Dark Mode Theme */
   --dark-bg: #0F0F12;
-  --dark-card: #18181C;
   --dark-text: #F5F5F7;
-  --dark-action: #6D28D9;
 
-  /* Gradients */
-  --gradient-primary: linear-gradient(135deg, #8B5CF6, #6D28D9);
-  --gradient-deep: linear-gradient(135deg, #6D28D9, #4C1D95);
+  color-scheme: light;
+}
 
-  /* Typography */
-  --font-heading: 'Inter', system-ui, sans-serif;
-  --font-body: 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+.dark {
+  --canvas: 22 21 19;         /* #161513 */
+  --deep: 18 17 15;           /* #12110F */
+  --surface: 28 26 24;        /* #1C1A18 */
+  --raised: 38 36 33;         /* #262421 */
+  --fg: 239 233 222;          /* #EFE9DE */
+  --fg-2: 170 163 152;        /* #AAA398 */
+  --fg-3: 138 132 122;        /* #8A847A */
+  --accent: 109 40 217;       /* #6D28D9 */
+  --accent-hover: 124 58 237; /* #7C3AED */
+  --accent-ink: 167 139 250;  /* #A78BFA */
+  --positive: 76 195 138;
+  --negative: 229 72 77;
+  --warning: 217 160 102;
 
-  /* Font Sizes */
-  --text-h1: 2rem;        /* 32px */
-  --text-h2: 1.625rem;    /* 26px */
-  --text-h3: 1.375rem;    /* 22px */
-  --text-h4: 1.125rem;    /* 18px */
-  --text-large: 1rem;     /* 16px */
-  --text-body: 0.9375rem; /* 15px */
-  --text-label: 0.8125rem; /* 13px */
-  --text-button: 0.9375rem; /* 15px */
-
-  /* Spacing System (múltiplos de 4px) */
-  --space-1: 0.25rem;   /* 4px */
-  --space-2: 0.5rem;    /* 8px - Listas */
-  --space-3: 0.75rem;   /* 12px - Componentes internos, botões */
-  --space-4: 1rem;      /* 16px - Gap padrão */
-  --space-5: 1.25rem;   /* 20px - Cards */
-  --space-6: 1.5rem;    /* 24px - Cards */
-  --space-8: 2rem;      /* 32px - Seções médias */
-  --space-10: 2.5rem;   /* 40px - Seções médias */
-  --space-12: 3rem;     /* 48px - Seções médias a grandes */
-  --space-16: 4rem;     /* 64px - Seções grandes */
-
-  /* Animation */
-  --animate-delay: 0.5s;
+  color-scheme: dark;
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: var(--light-bg);
-  color: var(--light-text);
-}
-
-html.dark {
-  background-color: var(--dark-bg);
-  color: var(--dark-text);
+  background-color: rgb(var(--canvas));
+  color: rgb(var(--fg));
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-feature-settings: 'cv11', 'ss01';
   background-color: inherit;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Animation Classes */
-@keyframes typing {
-  from { width: 0 }
-  to { width: 100% }
+::selection {
+  background-color: rgb(var(--accent) / 0.22);
 }
 
-@keyframes float {
-  0% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-20px) rotate(5deg);
-  }
-  100% {
-    transform: translateY(0px) rotate(0deg);
-  }
+/* Foco visível só para teclado, dentro da paleta */
+:focus-visible {
+  outline: 2px solid rgb(var(--accent-ink));
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
-@keyframes pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
+/* ============================================
+   Movimento — uma curva, poucas durações
+   ============================================ */
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* Digitação do terminal: revela o texto uma vez, sem animar largura */
+@keyframes typing {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
 }
 
 @keyframes wordRotate {
-  0%, 14% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  18%, 96% {
-    opacity: 0;
-    transform: translateY(40px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  0%, 14% { opacity: 1; transform: translateY(0); }
+  17%, 97% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 
-.animate-typing {
-  overflow: hidden;
-  white-space: nowrap;
-  display: inline-block;
-  border-right: 2px solid;
-  width: 0;
-  animation: typing 3s steps(40, end) forwards;
-}
-
-.animate-float {
-  animation: float 15s ease-in-out infinite;
-}
-
-.animate-pulse {
-  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+.animate-rise {
+  opacity: 0;
+  animation: rise 400ms var(--ease) forwards;
 }
 
 .animate-fadeIn {
-  animation: fadeIn 1s ease-in-out forwards;
+  opacity: 0;
+  animation: fadeIn 400ms var(--ease) forwards;
 }
 
 .animate-slideUp {
-  animation: slideUp 1s ease-in-out forwards;
+  opacity: 0;
+  animation: rise 400ms var(--ease) forwards;
+}
+
+.animate-typing {
+  display: inline-block;
+  white-space: nowrap;
+  clip-path: inset(0 100% 0 0);
+  animation: typing 900ms steps(22, end) forwards;
 }
 
 .animate-wordRotate {
   opacity: 0;
-  animation: wordRotate 18s ease-in-out infinite;
+  animation: wordRotate 18s var(--ease) infinite;
 }
 
-/* Custom scrollbar */
+/* Assinatura: cursor de terminal estático ao fim do título principal */
+.cursor-mark {
+  display: inline-block;
+  width: 0.42em;
+  height: 0.78em;
+  margin-left: 0.12em;
+  background-color: rgb(var(--accent-ink));
+  border-radius: 2px;
+  vertical-align: -0.04em;
+}
+
+/* Fallback estático da palavra rotativa (só aparece com movimento reduzido) */
+.word-static {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+
+  .animate-wordRotate {
+    display: none !important;
+  }
+
+  .word-static {
+    display: inline;
+  }
+}
+
+/* ============================================
+   Barra de rolagem — neutra
+   ============================================ */
+
 ::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -198,32 +186,18 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #8B5CF6;
-  border-radius: 999px;
+  background: rgb(var(--fg) / 0.16);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #6D28D9;
+  background: rgb(var(--fg) / 0.28);
+  background-clip: padding-box;
 }
 
-.dark ::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  background: #8B5CF6;
-}
-
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: #6D28D9;
-}
-
-/* For Firefox */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #8B5CF6 transparent;
-}
-
-.dark * {
-  scrollbar-color: #8B5CF6 transparent;
+  scrollbar-color: rgb(var(--fg) / 0.16) transparent;
 }

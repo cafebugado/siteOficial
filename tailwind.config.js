@@ -1,10 +1,49 @@
 /** @type {import('tailwindcss').Config} */
+const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   darkMode: 'class',
   theme: {
     extend: {
       colors: {
+        // Neutros quentes (café) — variam com o tema via CSS vars em index.css
+        canvas: v('canvas'),
+        deep: v('deep'),
+        surface: v('surface'),
+        raised: v('raised'),
+        fg: {
+          DEFAULT: v('fg'),
+          2: v('fg-2'),
+          3: v('fg-3'),
+        },
+        line: {
+          DEFAULT: 'rgb(var(--fg) / 0.08)',
+          strong: 'rgb(var(--fg) / 0.16)',
+        },
+        // Roxo do mascote — único acento
+        accent: {
+          DEFAULT: v('accent'),
+          hover: v('accent-hover'),
+          ink: v('accent-ink'),
+        },
+        positive: v('positive'),
+        negative: v('negative'),
+        warning: v('warning'),
+        // Terminal do hero (sempre escuro, nos dois temas)
+        espresso: {
+          DEFAULT: '#1A1512',
+          bar: '#221C18',
+          line: '#2E2621',
+          text: '#E8DFD3',
+          muted: '#9C8F80',
+          green: '#7FD1A0',
+          amber: '#E0A96D',
+          violet: '#B9A2FB',
+          red: '#F08A80',
+        },
+
+        // Legado — mantidos para componentes fora das rotas
         cb: {
           purple: '#8B5CF6',
           'purple-dark': '#6D28D9',
@@ -44,44 +83,42 @@ export default {
         'gradient-primary': 'linear-gradient(135deg, #8B5CF6, #6D28D9)',
         'gradient-deep': 'linear-gradient(135deg, #6D28D9, #4C1D95)',
       },
-      animation: {
-        'spin-slow': 'spin 3s linear infinite',
-      },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
         heading: ['Inter', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       fontSize: {
-        // Hierarquia de tipografia
-        'h1': ['2rem', { lineHeight: '2.5rem', fontWeight: '700' }],        // 32px
-        'h2': ['1.625rem', { lineHeight: '2rem', fontWeight: '600' }],      // 26px
-        'h3': ['1.375rem', { lineHeight: '1.875rem', fontWeight: '600' }],  // 22px
-        'h4': ['1.125rem', { lineHeight: '1.625rem', fontWeight: '500' }],  // 18px
-        'large': ['1rem', { lineHeight: '1.5rem', fontWeight: '400' }],     // 16px
-        'body': ['0.9375rem', { lineHeight: '1.5rem', fontWeight: '400' }], // 15px
-        'label': ['0.8125rem', { lineHeight: '1.25rem', fontWeight: '500' }], // 13px
-        'button': ['0.9375rem', { lineHeight: '1.5rem', fontWeight: '600' }], // 15px
+        h1: ['2.25rem', { lineHeight: '2.625rem', fontWeight: '500', letterSpacing: '-0.02em' }], // 36px
+        h2: ['1.75rem', { lineHeight: '2.25rem', fontWeight: '500', letterSpacing: '-0.01em' }], // 28px
+        h3: ['1.25rem', { lineHeight: '1.75rem', fontWeight: '500' }], // 20px
+        h4: ['1.125rem', { lineHeight: '1.625rem', fontWeight: '500' }], // 18px
+        large: ['1.0625rem', { lineHeight: '1.75rem', fontWeight: '400' }], // 17px
+        body: ['0.9375rem', { lineHeight: '1.5rem', fontWeight: '400' }], // 15px
+        label: ['0.8125rem', { lineHeight: '1.25rem', fontWeight: '500' }], // 13px
+        meta: ['0.75rem', { lineHeight: '1rem', fontWeight: '400' }], // 12px
+        button: ['0.9375rem', { lineHeight: '1.5rem', fontWeight: '500' }], // 15px
       },
-      spacing: {
-        // Sistema de espaçamento (múltiplos de 4px)
-        // Tailwind já possui 1-16 por padrão, apenas documentando o padrão
-        // 1: '0.25rem',   // 4px
-        // 2: '0.5rem',    // 8px - Listas
-        // 3: '0.75rem',   // 12px - Componentes internos, botões
-        // 4: '1rem',      // 16px - Gap padrão
-        // 5: '1.25rem',   // 20px - Cards
-        // 6: '1.5rem',    // 24px - Cards
-        // 8: '2rem',      // 32px - Seções médias
-        // 10: '2.5rem',   // 40px - Seções médias
-        // 12: '3rem',     // 48px - Seções médias a grandes
-        // 16: '4rem',     // 64px - Seções grandes
+      borderRadius: {
+        tag: '6px',
+        control: '10px',
+        card: '16px',
+        panel: '20px',
       },
-      keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0)' },
-          '50%': { transform: 'translateY(-20px)' },
-        },
+      boxShadow: {
+        soft: '0 1px 2px rgb(31 27 22 / 0.05)',
+        float: '0 8px 24px rgb(31 27 22 / 0.08)',
+        'inset-top': 'inset 0 1px 0 rgb(255 255 255 / 0.12)',
+      },
+      transitionTimingFunction: {
+        DEFAULT: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        out: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+      transitionDuration: {
+        DEFAULT: '150ms',
+      },
+      maxWidth: {
+        site: '75rem', // 1200px
       },
     },
   },

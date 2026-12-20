@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Github, Linkedin, MapPin, Search, Filter, ExternalLink, MessageCircle } from 'lucide-react'
+import { AlertCircle, Github, Linkedin, MapPin, Search, Filter, ExternalLink, MessageCircle, RotateCw, Users } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { supabaseCommunity } from '../lib/supabaseCommunity'
 import UpdateProfileModal from '../components/ui/UpdateProfileModal'
+import { buttonClasses, fieldClasses, labelClasses } from '../components/ui/styles'
 
 interface Member {
   id: string
@@ -78,9 +79,9 @@ function getWhatsappUrl(phone: string | null): string | null {
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col text-sm">
-      <span className="text-xs text-cb-gray-dark dark:text-cb-gray">{label}</span>
-      <span className="text-light-text dark:text-dark-text font-medium">{value}</span>
+    <div className="flex flex-col gap-0.5">
+      <span className="text-meta text-fg-3">{label}</span>
+      <span className="text-sm text-fg">{value}</span>
     </div>
   )
 }
@@ -94,45 +95,47 @@ function Avatar({ member }: { member: Member }) {
       <img
         src={avatarUrl}
         alt={member.full_name}
+        loading="lazy"
         onError={() => setImgError(true)}
-        className="w-16 h-16 rounded-full object-cover border-2 border-cb-gray-light dark:border-[#26262C] shrink-0"
+        className="h-12 w-12 shrink-0 rounded-full border border-line bg-raised object-cover"
       />
     )
   }
 
   return (
-    <div className="w-16 h-16 rounded-full bg-gradient-primary flex items-center justify-center text-white font-bold text-xl shrink-0 select-none">
+    <div className="grid h-12 w-12 shrink-0 select-none place-items-center rounded-full border border-line bg-raised text-base font-medium text-fg-2">
       {getInitials(member.full_name)}
     </div>
   )
 }
 
+const socialIconClass = 'grid h-8 w-8 place-items-center rounded-control text-fg-3 transition-colors hover:bg-raised hover:text-fg'
+
 function MemberCard({ member }: { member: Member }) {
   const whatsappUrl = getWhatsappUrl(member.whatsapp)
 
   return (
-    <div className="relative group">
-      <div className="absolute -inset-0.5 bg-gradient-primary rounded-xl blur opacity-0 group-hover:opacity-60 transition duration-500 pointer-events-none" />
+    <div className="relative">
       <Link
         to="/comunidade/$id"
         params={{ id: member.id }}
-        className="relative flex flex-col h-full p-5 bg-light-card dark:bg-dark-card rounded-xl border border-cb-gray-light dark:border-[#26262C] transition-all duration-300 cursor-pointer"
+        className="flex h-full cursor-pointer flex-col rounded-card border border-line bg-surface p-5 shadow-soft transition-colors hover:border-line-strong dark:shadow-none"
       >
 
         {/* Avatar + nome */}
-        <div className="flex items-center gap-3 mb-4">
+        <div className="mb-5 flex items-center gap-3">
           <Avatar member={member} />
           <div className="min-w-0">
-            <h3 className="font-semibold text-light-text dark:text-dark-text leading-tight">{member.full_name}</h3>
-            <p className="text-xs text-cb-gray-dark dark:text-cb-gray flex items-center gap-1 mt-0.5">
-              <MapPin className="w-3 h-3 shrink-0" />
-              {member.city}, {member.uf}
+            <h3 className="truncate text-body font-medium text-fg">{member.full_name}</h3>
+            <p className="mt-0.5 flex items-center gap-1 text-meta text-fg-3">
+              <MapPin className="h-3 w-3 shrink-0" strokeWidth={1.75} />
+              <span className="truncate">{member.city}, {member.uf}</span>
             </p>
           </div>
         </div>
 
         {/* Infos */}
-        <div className="flex flex-col gap-1.5 mb-4">
+        <div className="mb-5 flex flex-col gap-3">
           {member.job_title && (
             <InfoRow label="Cargo atual" value={member.job_title} />
           )}
@@ -146,17 +149,18 @@ function MemberCard({ member }: { member: Member }) {
         </div>
 
         {/* Links */}
-        <div className="flex flex-wrap items-center gap-3 mt-auto pt-3 border-t border-cb-gray-light dark:border-[#26262C]">
+        {(member.linkedin_url || member.github_url || whatsappUrl || member.portfolio_url) && (
+        <div className="-mx-1.5 mt-auto flex flex-wrap items-center gap-1 border-t border-line pt-3">
           {member.linkedin_url && (
             <a
               href={member.linkedin_url}
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="text-cb-gray-dark dark:text-cb-gray hover:text-cb-purple dark:hover:text-cb-purple transition-colors"
+              className={socialIconClass}
               aria-label={`LinkedIn de ${member.full_name}`}
             >
-              <Linkedin className="w-5 h-5" />
+              <Linkedin className="h-[18px] w-[18px]" strokeWidth={1.75} />
             </a>
           )}
           {member.github_url && (
@@ -165,10 +169,10 @@ function MemberCard({ member }: { member: Member }) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="text-cb-gray-dark dark:text-cb-gray hover:text-cb-purple dark:hover:text-cb-purple transition-colors"
+              className={socialIconClass}
               aria-label={`GitHub de ${member.full_name}`}
             >
-              <Github className="w-5 h-5" />
+              <Github className="h-[18px] w-[18px]" strokeWidth={1.75} />
             </a>
           )}
           {whatsappUrl && (
@@ -177,10 +181,10 @@ function MemberCard({ member }: { member: Member }) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="text-cb-gray-dark dark:text-cb-gray hover:text-green-500 dark:hover:text-green-400 transition-colors"
+              className={`${socialIconClass} hover:!text-positive`}
               aria-label={`WhatsApp de ${member.full_name}`}
             >
-              <MessageCircle className="w-5 h-5" />
+              <MessageCircle className="h-[18px] w-[18px]" strokeWidth={1.75} />
             </a>
           )}
           {member.portfolio_url && (
@@ -189,14 +193,15 @@ function MemberCard({ member }: { member: Member }) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="flex items-center gap-1 text-xs font-medium text-cb-gray-dark dark:text-cb-gray hover:text-cb-purple dark:hover:text-cb-purple transition-colors ml-auto"
+              className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-control px-2 text-meta font-medium text-fg-2 transition-colors hover:bg-raised hover:text-fg"
               aria-label={`Portfólio de ${member.full_name}`}
             >
-              <ExternalLink className="w-3.5 h-3.5" />
+              <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
               Portfólio
             </a>
           )}
         </div>
+        )}
       </Link>
     </div>
   )
@@ -210,22 +215,43 @@ export default function CommunityPage() {
   const [filterLevel, setFilterLevel] = useState('Todos')
   const [showFilters, setShowFilters] = useState(false)
   const [updateModalOpen, setUpdateModalOpen] = useState(false)
+  const [loadError, setLoadError] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
-    async function fetchMembers() {
-      const { data, error } = await supabaseCommunity
-        .from('community_members')
-        .select(
-          'id, full_name, city, uf, interest_area, linkedin_url, github_url, portfolio_url, whatsapp, job_title, experience_level, availability'
-        )
-        .order('created_at', { ascending: false })
+    let cancelled = false
 
-      if (!error && data) setMembers(data)
-      setLoading(false)
+    async function fetchMembers() {
+      try {
+        const { data, error } = await supabaseCommunity
+          .from('community_members')
+          .select(
+            'id, full_name, city, uf, interest_area, linkedin_url, github_url, portfolio_url, whatsapp, job_title, experience_level, availability'
+          )
+          .order('created_at', { ascending: false })
+
+        if (cancelled) return
+        if (error || !data) {
+          setLoadError(true)
+        } else {
+          setMembers(data)
+        }
+      } catch {
+        if (!cancelled) setLoadError(true)
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
     }
 
     fetchMembers()
-  }, [])
+    return () => { cancelled = true }
+  }, [reloadKey])
+
+  function retryLoad() {
+    setLoadError(false)
+    setLoading(true)
+    setReloadKey((k) => k + 1)
+  }
 
   const filtered = members.filter((m) => {
     const matchSearch =
@@ -240,105 +266,111 @@ export default function CommunityPage() {
     return matchSearch && matchArea && matchLevel
   })
 
+  const hasActiveFilters = filterArea !== 'Todos' || filterLevel !== 'Todos'
+
   return (
-    <div className="min-h-screen pt-20 pb-16 bg-light-bg dark:bg-dark-bg">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen pt-28 pb-20 md:pt-32 md:pb-24">
+      <div className="mx-auto max-w-site px-4 md:px-8">
         {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-h1 font-heading text-light-text dark:text-dark-text mb-4">
-            Nossa{' '}
-            <span className="bg-clip-text text-transparent bg-gradient-primary">Comunidade</span>
-          </h1>
-          <p className="text-large text-cb-gray-dark dark:text-cb-gray max-w-2xl mx-auto">
-            Conheça os membros que fazem parte do Café Bugado — desenvolvedores, designers e profissionais de tecnologia de todo o Brasil.
-          </p>
-          {!loading && members.length >= 50 && (
-            <p className="mt-2 text-sm text-cb-gray-dark dark:text-cb-gray">
-              {members.length} membros cadastrados
+        <header className="mb-10 grid gap-6 md:mb-12 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-12">
+          <div className="max-w-2xl">
+            <h1 className="text-h1 text-fg md:text-[44px] md:leading-[48px]">
+              Nossa comunidade
+              <span className="cursor-mark" aria-hidden="true" />
+            </h1>
+            <p className="mt-4 text-large text-fg-2">
+              Conheça os membros que fazem parte do Café Bugado — desenvolvedores, designers e profissionais de tecnologia de todo o Brasil.
             </p>
-          )}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            {!loading && members.length >= 50 && (
+              <p className="mt-3 font-mono text-meta tabular-nums text-fg-3">
+                {members.length} membros cadastrados
+              </p>
+            )}
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row">
             <a
               href="https://talentos.cafebugado.com.br/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-gradient-primary text-white font-medium hover:shadow-lg hover:shadow-cb-purple/20 transition-all hover:-translate-y-0.5"
+              className={buttonClasses('primary', 'md')}
             >
               Quero fazer parte da comunidade
             </a>
             <button
               onClick={() => setUpdateModalOpen(true)}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-cb-purple text-cb-purple font-medium hover:bg-cb-purple/10 transition-all hover:-translate-y-0.5"
+              className={buttonClasses('outline', 'md')}
             >
               Atualizar meu perfil
             </button>
           </div>
-        </div>
+        </header>
 
         {/* Search + Filters — só exibe com 50+ membros */}
-        {members.length >= 50 && <div className="mb-8 space-y-4">
+        {members.length >= 50 && <div className="mb-8 space-y-3">
           <div className="flex gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-cb-gray-dark dark:text-cb-gray" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-3" strokeWidth={1.75} />
               <input
                 type="text"
                 placeholder="Buscar por nome, cidade, cargo..."
+                aria-label="Buscar membros"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2.5 rounded-lg border border-cb-gray-light dark:border-[#26262C] bg-light-card dark:bg-dark-card text-light-text dark:text-dark-text placeholder:text-cb-gray-dark dark:placeholder:text-cb-gray focus:outline-none focus:ring-2 focus:ring-cb-purple/50 transition"
+                className={`${fieldClasses()} pl-10`}
               />
             </div>
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border transition font-medium text-sm ${
-                showFilters || filterArea !== 'Todos' || filterLevel !== 'Todos'
-                  ? 'border-cb-purple bg-cb-purple/10 text-cb-purple'
-                  : 'border-cb-gray-light dark:border-[#26262C] bg-light-card dark:bg-dark-card text-cb-gray-dark dark:text-cb-gray hover:border-cb-purple hover:text-cb-purple'
+              aria-expanded={showFilters}
+              className={`${buttonClasses('secondary', 'md')} ${
+                showFilters || hasActiveFilters ? '!border-accent-ink/40 !text-accent-ink' : ''
               }`}
             >
-              <Filter className="w-4 h-4" />
+              <Filter className="h-4 w-4" strokeWidth={1.75} />
               Filtros
-              {(filterArea !== 'Todos' || filterLevel !== 'Todos') && (
-                <span className="w-2 h-2 rounded-full bg-cb-purple" />
+              {hasActiveFilters && (
+                <span className="h-1.5 w-1.5 rounded-full bg-accent-ink" aria-label="filtros ativos" />
               )}
             </button>
           </div>
 
           {showFilters && (
-            <div className="flex flex-wrap gap-4 p-4 rounded-lg border border-cb-gray-light dark:border-[#26262C] bg-light-card dark:bg-dark-card">
-              <div className="flex-1 min-w-[200px]">
-                <label className="block text-xs font-medium text-cb-gray-dark dark:text-cb-gray mb-1.5">
+            <div className="flex flex-wrap gap-4 rounded-card border border-line bg-surface p-4 animate-rise">
+              <div className="min-w-[200px] flex-1">
+                <label htmlFor="filtro-area" className={`${labelClasses} mb-1.5 block`}>
                   Área de interesse
                 </label>
                 <select
+                  id="filtro-area"
                   value={filterArea}
                   onChange={(e) => setFilterArea(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-cb-gray-light dark:border-[#26262C] bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text text-sm focus:outline-none focus:ring-2 focus:ring-cb-purple/50"
+                  className={fieldClasses()}
                 >
                   {INTEREST_AREAS.map((a) => (
                     <option key={a} value={a}>{a}</option>
                   ))}
                 </select>
               </div>
-              <div className="flex-1 min-w-[200px]">
-                <label className="block text-xs font-medium text-cb-gray-dark dark:text-cb-gray mb-1.5">
+              <div className="min-w-[200px] flex-1">
+                <label htmlFor="filtro-nivel" className={`${labelClasses} mb-1.5 block`}>
                   Nível de experiência
                 </label>
                 <select
+                  id="filtro-nivel"
                   value={filterLevel}
                   onChange={(e) => setFilterLevel(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-cb-gray-light dark:border-[#26262C] bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text text-sm focus:outline-none focus:ring-2 focus:ring-cb-purple/50"
+                  className={fieldClasses()}
                 >
                   {EXPERIENCE_LEVELS.map((l) => (
                     <option key={l} value={l}>{l}</option>
                   ))}
                 </select>
               </div>
-              {(filterArea !== 'Todos' || filterLevel !== 'Todos') && (
+              {hasActiveFilters && (
                 <div className="flex items-end">
                   <button
                     onClick={() => { setFilterArea('Todos'); setFilterLevel('Todos') }}
-                    className="px-3 py-2 text-sm text-cb-gray-dark dark:text-cb-gray hover:text-cb-purple transition"
+                    className={buttonClasses('ghost', 'md')}
                   >
                     Limpar filtros
                   </button>
@@ -352,18 +384,41 @@ export default function CommunityPage() {
 
         {/* Content */}
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-busy="true" aria-label="Carregando membros">
             {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="h-52 rounded-xl bg-light-card dark:bg-dark-card border border-cb-gray-light dark:border-[#26262C] animate-pulse" />
+              <div key={i} className="h-64 rounded-card border border-line bg-surface p-5 animate-pulse">
+                <div className="flex items-center gap-3">
+                  <div className="h-12 w-12 rounded-full bg-raised" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3.5 w-2/3 rounded-tag bg-raised" />
+                    <div className="h-3 w-1/3 rounded-tag bg-raised" />
+                  </div>
+                </div>
+                <div className="mt-6 space-y-3">
+                  <div className="h-3 w-1/2 rounded-tag bg-raised" />
+                  <div className="h-3 w-3/4 rounded-tag bg-raised" />
+                </div>
+              </div>
             ))}
           </div>
+        ) : loadError ? (
+          <div role="alert" className="rounded-card border border-dashed border-line-strong px-6 py-16 text-center">
+            <AlertCircle className="mx-auto mb-3 h-6 w-6 text-fg-3" strokeWidth={1.5} aria-hidden="true" />
+            <p className="text-body font-medium text-fg">Não foi possível carregar os membros</p>
+            <p className="mt-1 text-sm text-fg-2">Verifique sua conexão e tente novamente</p>
+            <button onClick={retryLoad} className={`${buttonClasses('secondary', 'sm')} mt-5`}>
+              <RotateCw className="h-4 w-4" strokeWidth={1.75} />
+              Tentar novamente
+            </button>
+          </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-20 text-cb-gray-dark dark:text-cb-gray">
-            <p className="text-lg font-medium">Nenhum membro encontrado</p>
-            <p className="text-sm mt-1">Tente ajustar os filtros ou a busca</p>
+          <div className="rounded-card border border-dashed border-line-strong px-6 py-16 text-center">
+            <Users className="mx-auto mb-3 h-6 w-6 text-fg-3" strokeWidth={1.5} aria-hidden="true" />
+            <p className="text-body font-medium text-fg">Nenhum membro encontrado</p>
+            <p className="mt-1 text-sm text-fg-2">Tente ajustar os filtros ou a busca</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filtered.map((member) => (
               <MemberCard key={member.id} member={member} />
             ))}

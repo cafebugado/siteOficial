@@ -34,7 +34,7 @@ function ScrollToTop() {
 // Layout raiz com Header e Footer
 function RootLayout() {
   return (
-    <div className="min-h-screen bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text transition-colors duration-300">
+    <div className="min-h-screen bg-canvas text-fg">
       <ScrollToTop />
       <Header />
       <main>
@@ -68,7 +68,7 @@ const eventosRoute = createRoute({
 
 const notFoundRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '*',
+  path: '$',
   component: NotFound,
 });
 
