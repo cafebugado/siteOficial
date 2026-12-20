@@ -4,14 +4,10 @@ import {
   createRouter,
   createRoute,
   createRootRoute,
+  lazyRouteComponent,
   RouterProvider,
 } from '@tanstack/react-router';
 import Home from './pages/Home.tsx';
-import ContactPage from './pages/ContactPage.tsx';
-import EventsPage from './pages/EventsPage.tsx';
-import CommunityPage from './pages/CommunityPage.tsx';
-import MemberProfile from './pages/MemberProfile.tsx';
-import NotFound from './pages/NotFound.tsx';
 import { ThemeProvider } from './context/ThemeContext';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
@@ -20,6 +16,8 @@ import { Toaster } from 'sonner';
 import './index.css';
 
 // Rotas
+// A home fica no JS principal. As outras páginas viram arquivos separados,
+// baixados só quando a rota é aberta (ou pré-carregados ao passar o mouse ou tocar no link).
 const rootRoute = createRootRoute({ component: RootLayout });
 
 const indexRoute = createRoute({
@@ -31,36 +29,36 @@ const indexRoute = createRoute({
 const contatoRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/contato',
-  component: ContactPage,
+  component: lazyRouteComponent(() => import('./pages/ContactPage.tsx')),
 });
 
 const eventosRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/eventos',
-  component: EventsPage,
+  component: lazyRouteComponent(() => import('./pages/EventsPage.tsx')),
 });
 
 const notFoundRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '$',
-  component: NotFound,
+  component: lazyRouteComponent(() => import('./pages/NotFound.tsx')),
 });
 
 const comunidadeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/comunidade',
-  component: CommunityPage,
+  component: lazyRouteComponent(() => import('./pages/CommunityPage.tsx')),
 });
 
 const membroRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/comunidade/$id',
-  component: MemberProfile,
+  component: lazyRouteComponent(() => import('./pages/MemberProfile.tsx')),
 });
 
 const routeTree = rootRoute.addChildren([indexRoute, contatoRoute, eventosRoute, comunidadeRoute, membroRoute, notFoundRoute]);
 
-const router = createRouter({ routeTree });
+const router = createRouter({ routeTree, defaultPreload: 'intent' });
 
 declare module '@tanstack/react-router' {
   interface Register {

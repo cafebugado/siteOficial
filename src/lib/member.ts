@@ -1,4 +1,21 @@
-// Funções dos dados de membro, usadas no card de /comunidade e no perfil /comunidade/$id
+// Tipo e funções dos dados de membro, usados no card de /comunidade e no perfil /comunidade/$id
+
+// Colunas lidas de community_members. A lista não lê `about`; o perfil lê.
+export interface Member {
+  id: string
+  full_name: string
+  city: string
+  uf: string
+  interest_area: string
+  about?: string | null
+  linkedin_url: string | null
+  github_url: string | null
+  portfolio_url: string | null
+  whatsapp: string | null
+  job_title: string | null
+  experience_level: string | null
+  availability: string | null
+}
 
 export function getInitials(name: string) {
   return name

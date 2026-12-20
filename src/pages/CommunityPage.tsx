@@ -6,22 +6,7 @@ import { supabaseCommunity } from '../lib/supabaseCommunity'
 import UpdateProfileModal from '../components/ui/UpdateProfileModal'
 import { buttonClasses, fieldClasses, labelClasses } from '../components/ui/styles'
 import MemberAvatar from '../components/ui/MemberAvatar'
-import { getWhatsappUrl } from '../lib/member'
-
-interface Member {
-  id: string
-  full_name: string
-  city: string
-  uf: string
-  interest_area: string
-  linkedin_url: string | null
-  github_url: string | null
-  portfolio_url: string | null
-  whatsapp: string | null
-  job_title: string | null
-  experience_level: string | null
-  availability: string | null
-}
+import { getWhatsappUrl, type Member } from '../lib/member'
 
 const INTEREST_AREAS = [
   'Todos',
