@@ -22,7 +22,6 @@ import UpdateProfileModal from '../components/ui/UpdateProfileModal';
 | Arquivo | Exporta | Para quê |
 |---|---|---|
 | [styles.ts](styles.ts) | `buttonClasses`, `fieldClasses`, `labelClasses`, `fieldErrorClasses` | Classes de botão e de campo usadas em todas as telas |
-| [Button.tsx](Button.tsx) | `Button` | Botão com variantes, tamanhos e estado de carregamento |
 | [LinkButton.tsx](LinkButton.tsx) | `LinkButton` | Link `<a>` com aparência de botão |
 | [BrandIcons.tsx](BrandIcons.tsx) | `Github`, `Linkedin`, `Instagram` | Ícones de marca que a lucide-react 1 removeu; mesmo desenho e mesmas props dos ícones do Lucide. Importe direto do arquivo |
 | [ContactModal.tsx](ContactModal.tsx) | `ContactModal` | Formulário de contato em modal (aberto pelo rodapé) |
@@ -33,7 +32,7 @@ Fora desta pasta, o [card de membro](#card-de-membro-membercard) é um component
 
 ## Classes compartilhadas (`styles.ts`)
 
-Use estas funções sempre que um elemento precisar parecer botão ou campo, mesmo quando ele não for o componente `Button`: um `<a>`, um `Link` do TanStack, um `<label>`. Assim todas as telas têm as mesmas medidas.
+Use estas funções sempre que um elemento precisar parecer botão ou campo, seja um `<button>`, um `<a>`, um `Link` do TanStack, um `<label>`. Assim todas as telas têm as mesmas medidas.
 
 ### `buttonClasses(variant?, size?)`
 
@@ -90,26 +89,6 @@ Todas as variantes já trazem raio de 10px, hover por cor, redução leve ao pre
 - O foco é mostrado pelo anel (`focus:ring-2`) e pela borda. O contorno global de `:focus-visible` é desligado com `focus:outline-hidden focus-visible:outline-hidden`; no Tailwind 4, `outline-none` é outra coisa (ver [Personalização](#personalização)).
 - Todo campo precisa de um rótulo visível ligado por `htmlFor`/`id`.
 
-## `Button`
-
-```tsx
-<Button variant="primary" isLoading={isSaving} onClick={save}>
-  Salvar
-</Button>
-
-<Button variant="outline" size="sm" fullWidth>
-  Ver mais
-</Button>
-```
-
-| Prop | Tipo | Padrão |
-|---|---|---|
-| `variant` | `'primary' \| 'secondary' \| 'outline' \| 'ghost' \| 'danger'` | `'primary'` |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |
-| `fullWidth` | `boolean` | `false` |
-| `isLoading` | `boolean` — mostra o spinner e "Carregando..." e desativa o botão | `false` |
-| demais | todas as props nativas de `<button>` | — |
-
 ## `LinkButton`
 
 ```tsx
@@ -121,8 +100,8 @@ Todas as variantes já trazem raio de 10px, hover por cor, redução leve ao pre
 
 | Prop | Tipo | Padrão |
 |---|---|---|
-| `variant` | igual ao `Button` | `'primary'` |
-| `size` | igual ao `Button` | `'md'` |
+| `variant` | `'primary' \| 'secondary' \| 'outline' \| 'ghost' \| 'danger'` | `'primary'` |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |
 | `fullWidth` | `boolean` | `false` |
 | `external` | `boolean` — acrescenta `target="_blank"` e `rel="noopener noreferrer"` | `false` |
 | demais | todas as props nativas de `<a>` | — |
@@ -228,7 +207,6 @@ O caminho de `dev` até `prod` (PR, aprovação e merge commit) está no README,
 | `LinkButton` | `/` (botões do Hero) e a página 404 |
 | `ContactModal` | Botão "Enviar mensagem" do rodapé, no desktop, em qualquer página |
 | `UpdateProfileModal` | `/comunidade`, botão "Atualizar meu perfil" |
-| `Button` | Hoje nenhuma tela usa o componente; os botões usam `buttonClasses` direto |
 | Card de membro | `/comunidade`, com e sem redes preenchidas |
 
 Abra cada tela nos temas claro e escuro, no celular e no desktop, e passe pelos estados de hover, foco, `disabled` e erro que o componente tem.
