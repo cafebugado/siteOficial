@@ -24,6 +24,7 @@ import UpdateProfileModal from '../components/ui/UpdateProfileModal';
 | [styles.ts](styles.ts) | `buttonClasses`, `fieldClasses`, `labelClasses`, `fieldErrorClasses` | Classes de botão e de campo usadas em todas as telas |
 | [Button.tsx](Button.tsx) | `Button` | Botão com variantes, tamanhos e estado de carregamento |
 | [LinkButton.tsx](LinkButton.tsx) | `LinkButton` | Link `<a>` com aparência de botão |
+| [BrandIcons.tsx](BrandIcons.tsx) | `Github`, `Linkedin`, `Instagram`, `Twitter` | Ícones de marca que a lucide-react 1 removeu; mesmo desenho e mesmas props dos ícones do Lucide. Importe direto do arquivo |
 | [ContactModal.tsx](ContactModal.tsx) | `ContactModal` | Formulário de contato em modal (aberto pelo rodapé) |
 | [UpdateProfileModal.tsx](UpdateProfileModal.tsx) | `UpdateProfileModal` (default) | Pedido de atualização de perfil em três passos (página da comunidade) |
 | [index.ts](index.ts) | tudo acima, menos `UpdateProfileModal` | Ponto de importação |

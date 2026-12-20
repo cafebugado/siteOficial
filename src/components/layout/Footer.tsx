@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Github, Linkedin, Mail, Heart, Lock, ArrowUp, Instagram } from 'lucide-react';
+import { Mail, Heart, Lock, ArrowUp } from 'lucide-react';
+import { Github, Linkedin, Instagram } from '../ui/BrandIcons';
 import { useRouter, Link } from '@tanstack/react-router';
 import { ContactModal, buttonClasses } from '../ui';
 

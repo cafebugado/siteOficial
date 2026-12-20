@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Mail, MapPin, ArrowRight, Instagram } from 'lucide-react';
+import { Mail, MapPin, ArrowRight } from 'lucide-react';
+import { Instagram } from '../ui/BrandIcons';
 import { z } from 'zod';
 import { toast } from 'sonner';
 import { buttonClasses, fieldClasses, fieldErrorClasses, labelClasses } from '../ui/styles';

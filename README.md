@@ -8,11 +8,11 @@ Site oficial da comunidade **Café Bugado**, um espaço para desenvolvedores, de
 
 | Camada | Tecnologia |
 |---|---|
-| Framework | React 18 + TypeScript |
+| Framework | React 19 + TypeScript 6 |
 | Build | Vite 8 |
 | Roteamento | TanStack Router v1 |
 | Estilização | Tailwind CSS v3 |
-| Ícones | Lucide React |
+| Ícones | Lucide React 1 (ícones de marca em `src/components/ui/BrandIcons.tsx`) |
 | Banco de dados | Supabase (eventos e membros da comunidade, somente leitura) |
 | E-mail | Resend (função serverless em `api/contact.js`) |
 | Notificações | Sonner |
@@ -170,7 +170,7 @@ Os membros são lidos da tabela `community_members` do projeto **community_membe
 
 ### Pré-requisitos
 
-- Node.js 20.19+ (o CI usa Node 20)
+- Node.js 20.19+ (o CI usa Node 22)
 - pnpm
 
 ### Instalação

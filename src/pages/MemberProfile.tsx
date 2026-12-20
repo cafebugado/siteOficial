@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from '@tanstack/react-router'
 import {
-  Github,
-  Linkedin,
   Globe,
   MapPin,
   Briefcase,
@@ -11,6 +9,7 @@ import {
   ExternalLink,
   UserX,
 } from 'lucide-react'
+import { Github, Linkedin } from '../components/ui/BrandIcons'
 import { supabaseCommunity } from '../lib/supabaseCommunity'
 import { buttonClasses } from '../components/ui/styles'
 

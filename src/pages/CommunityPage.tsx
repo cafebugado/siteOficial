@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { AlertCircle, Github, Linkedin, MapPin, Search, Filter, ExternalLink, MessageCircle, RotateCw, Users } from 'lucide-react'
+import { AlertCircle, MapPin, Search, Filter, ExternalLink, MessageCircle, RotateCw, Users } from 'lucide-react'
+import { Github, Linkedin } from '../components/ui/BrandIcons'
 import { Link } from '@tanstack/react-router'
 import { supabaseCommunity } from '../lib/supabaseCommunity'
 import UpdateProfileModal from '../components/ui/UpdateProfileModal'

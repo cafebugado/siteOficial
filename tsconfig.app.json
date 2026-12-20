@@ -19,10 +19,9 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "baseUrl": ".",
     "paths": {
-      "@/tokens": ["src/tokens/index.ts"],
-      "@/tokens/*": ["src/tokens/*"]
+      "@/tokens": ["./src/tokens/index.ts"],
+      "@/tokens/*": ["./src/tokens/*"]
     }
   },
   "include": ["src"]
