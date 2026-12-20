@@ -234,16 +234,63 @@ pnpm lint && pnpm build
 git push -u origin feature/minha-feature
 ```
 
-- PR para `dev` → gera preview na Vercel
-- PR de `dev` para `prod` → deploy em produção (exige 1 aprovação + CI verde)
+- PR para `dev` → gera preview na Vercel. Pode ser mesclado com squash.
+- PR de `dev` para `prod` → deploy em produção. Veja [Subida para produção](#subida-para-produção).
+
+### Subida para produção
+
+Regras da branch `prod` no GitHub:
+
+| Regra | Efeito |
+|---|---|
+| Pull request obrigatório | Ninguém faz push direto em `prod` |
+| 1 aprovação | O autor não pode aprovar o próprio PR; precisa ser outra conta com acesso de escrita. Um push novo no PR derruba a aprovação |
+| Métodos permitidos: merge commit e squash | Use **merge commit** (veja o passo 5) |
+| Sem push forçado e sem apagar a branch | — |
+
+Passo a passo:
+
+```bash
+# 1. Conferir que dev está verde (CI e Deploy do último commit)
+git checkout dev && git pull
+gh run list --branch dev --limit 2
+
+# 2. Abrir o PR de dev para prod, listando na descrição o que entra
+gh pr create --base prod --head dev --title "chore(release): leva dev para produção"
+
+# 3. Esperar o CI e o deploy de preview do PR
+gh pr checks <número> --watch
+
+# 4. Pedir a aprovação a outra pessoa do time
+
+# 5. Mesclar com merge commit
+gh pr merge <número> --merge
+
+# 6. Acompanhar o deploy de produção
+gh run list --branch prod --limit 2
+```
+
+- **Por que merge commit:** ele leva os commits de `dev` para o histórico de `prod`. Com squash, `prod` recebe um commit novo que `dev` não conhece, e a subida seguinte aparece com conflitos falsos em vários arquivos, mesmo com o conteúdo igual.
+- **Depois do merge:** o push em `prod` dispara o `deploy.yml` com `--prod`, e a Vercel aponta `cafebugado.com.br` para o novo deploy. Abra o site e confira as páginas principais.
+- **Se alguém usar squash por engano:** antes da próxima subida, registre `prod` no histórico de `dev` sem mudar nenhum arquivo, e mescle esse PR em `dev` com merge commit:
+
+```bash
+git checkout -b chore/sincroniza-prod-em-dev origin/dev
+git merge -s ours origin/prod -m "chore: sincroniza o histórico de prod em dev"
+git push -u origin chore/sincroniza-prod-em-dev
+gh pr create --base dev --title "chore: sincroniza o histórico de prod em dev"
+gh pr merge <número> --merge
+```
 
 ### Hotfix
 
 ```bash
 git checkout prod && git pull
 git checkout -b hotfix/descricao
-# Corrigir, abrir PR para prod
-# Após merge, fazer back-merge de prod para dev
+# Corrigir e abrir PR para prod (mesmas regras: 1 aprovação, merge commit)
+# Depois do merge, levar a correção para dev:
+gh pr create --base dev --head prod --title "chore: leva o hotfix de prod para dev"
+gh pr merge <número> --merge
 ```
 
 ### Workflows GitHub Actions
