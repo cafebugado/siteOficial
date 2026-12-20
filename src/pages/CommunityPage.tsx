@@ -7,6 +7,7 @@ import UpdateProfileModal from '../components/ui/UpdateProfileModal'
 import { buttonClasses, fieldClasses, labelClasses } from '../components/ui/styles'
 import MemberAvatar from '../components/ui/MemberAvatar'
 import { getWhatsappUrl, type Member } from '../lib/member'
+import { useDocumentTitle } from '../lib/useDocumentTitle'
 
 const INTEREST_AREAS = [
   'Todos',
@@ -139,6 +140,7 @@ function MemberCard({ member }: { member: Member }) {
 }
 
 export default function CommunityPage() {
+  useDocumentTitle('Comunidade')
   const [members, setMembers] = useState<Member[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')

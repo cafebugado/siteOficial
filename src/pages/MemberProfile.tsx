@@ -14,6 +14,7 @@ import { supabaseCommunity } from '../lib/supabaseCommunity'
 import { buttonClasses } from '../components/ui/styles'
 import MemberAvatar from '../components/ui/MemberAvatar'
 import { getWhatsappUrl, type Member } from '../lib/member'
+import { useDocumentTitle } from '../lib/useDocumentTitle'
 
 function availabilityStyle(availability: string | null) {
   if (availability === 'Disponível para trabalho')
@@ -40,6 +41,9 @@ export default function MemberProfile() {
   const [member, setMember] = useState<Member | null>(null)
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
+
+  // Nome do membro quando carregado; enquanto carrega, "Perfil"
+  useDocumentTitle(member ? member.full_name : notFound ? 'Membro não encontrado' : 'Perfil')
 
   useEffect(() => {
     async function fetchMember() {

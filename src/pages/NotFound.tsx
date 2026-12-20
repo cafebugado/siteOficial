@@ -1,7 +1,10 @@
 import { Home, ArrowLeft } from 'lucide-react';
 import { LinkButton } from '../components/ui';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 
 export default function NotFound() {
+  useDocumentTitle('Página não encontrada');
+
   return (
     <section className="flex min-h-svh items-center justify-center px-4 pt-24 pb-28 md:pb-24">
       <div className="w-full max-w-xl text-center animate-rise">
