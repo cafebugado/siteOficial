@@ -91,10 +91,6 @@ O terminal do Hero e o da página 404 são sempre escuros, nos dois temas. Use a
 
 As tags mostram um pontinho na cor `cor` que vem do banco; o fundo da tag é sempre `bg-raised`. Sem `cor`, o ponto fica `bg-fg-3`. A tag automática "Tech" usa ponto `bg-accent-ink`.
 
-### Tokens legados
-
-`cb-*`, `light-*`, `dark-*`, `border-dark-subtle`, `badge-*`, `bg-gradient-primary` e `bg-gradient-deep` continuam no `tailwind.config.js` apenas para componentes que não estão em nenhuma rota (`App.tsx`, `pages/Blog`, `pages/Challenges`, `pages/Community`, `pages/Events`, `pages/ContactForm`, `components/home/Blog`, `components/home/Community`). **Não use em código novo.** Ao levar um desses componentes para uma rota, migre para os tokens acima.
-
 ## Tipografia
 
 ### Famílias
@@ -199,7 +195,7 @@ Profundidade:
 
 ## Ícones
 
-- Um só conjunto: **Lucide React**. A versão 1 do Lucide não tem ícones de marca: GitHub, LinkedIn, Instagram e Twitter ficam em [BrandIcons.tsx](src/components/ui/BrandIcons.tsx), com o desenho do Lucide antigo e as mesmas props; Discord, WhatsApp e Telegram são SVGs com `fill="currentColor"`.
+- Um só conjunto: **Lucide React**. A versão 1 do Lucide não tem ícones de marca: GitHub, LinkedIn e Instagram ficam em [BrandIcons.tsx](src/components/ui/BrandIcons.tsx), com o desenho do Lucide antigo e as mesmas props; Discord, WhatsApp e Telegram são SVGs com `fill="currentColor"`.
 - Tamanhos: `h-4 w-4` (16px) dentro de botões e metadados; `h-[18px] w-[18px]` em navegação, redes sociais e cabeçalhos de modal; `h-6 w-6` só nos estados vazios e de erro.
 - Traço `strokeWidth={1.75}` (`1.5` nos ícones grandes de estado).
 - Cor do papel de texto, quase sempre `text-fg-3` ou `text-fg-2`. Ícones não ganham cor própria; o roxo só aparece no item ativo.
@@ -514,4 +510,3 @@ Nenhum texto abaixo de 11px. Conteúdo denso fica mais simples no celular, em ve
 - Cards com caixa de ícone colorida + título em negrito + frase vaga, repetidos em grade.
 - `transition-all`, `hover:scale`, `hover:-translate-y`, `animate-pulse` em algo que não está carregando.
 - Valores arbitrários fora da grade de 4px (`mt-[13px]`).
-- Tokens legados (`cb-*`, `light-*`, `dark-*`, `bg-gradient-*`) em código novo.

@@ -26,14 +26,6 @@
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Legado — usados por componentes fora das rotas */
-  --cb-purple: #8B5CF6;
-  --cb-purple-dark: #6D28D9;
-  --light-bg: #F8F8FA;
-  --light-text: #1A1A1D;
-  --dark-bg: #0F0F12;
-  --dark-text: #F5F5F7;
-
   color-scheme: light;
 }
 
@@ -114,11 +106,6 @@ body {
 .animate-fadeIn {
   opacity: 0;
   animation: fadeIn 400ms var(--ease) forwards;
-}
-
-.animate-slideUp {
-  opacity: 0;
-  animation: rise 400ms var(--ease) forwards;
 }
 
 .animate-typing {

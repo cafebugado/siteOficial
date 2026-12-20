@@ -175,10 +175,6 @@ const routeTree = rootRoute.addChildren([
 
 4. Se o item também aparece no rodapé como "Em breve", troque `href: null` pela rota em [Footer.tsx](src/components/layout/Footer.tsx).
 
-## Arquivos fora das rotas
-
-Estes arquivos existem, mas não estão ligados a nenhuma rota e usam os tokens visuais antigos: [App.tsx](src/App.tsx), [pages/Blog.tsx](src/pages/Blog.tsx), [pages/Challenges.tsx](src/pages/Challenges.tsx), [pages/Community.tsx](src/pages/Community.tsx), [pages/Events.tsx](src/pages/Events.tsx), [pages/ContactForm.tsx](src/pages/ContactForm.tsx), [components/home/Blog.tsx](src/components/home/Blog.tsx) e [components/home/Community.tsx](src/components/home/Community.tsx). Ao ativar um deles, migre o visual para os tokens atuais.
-
 ---
 
 **Última atualização:** 2026-12-20
