@@ -73,7 +73,7 @@ src/
 │   ├── ContactPage.tsx        # /contato
 │   └── NotFound.tsx           # 404
 ├── index.css                  # Tokens do Tailwind (@theme), variáveis de tema, foco e animações
-└── main.tsx                   # Entry point + definição das rotas
+└── main.tsx                   # Entry point + definição das rotas (só a home no JS principal; as outras páginas são carregadas por rota)
 ```
 
 ---
@@ -198,6 +198,8 @@ Acesse em `http://localhost:5173`.
 ```bash
 pnpm build
 ```
+
+O build vai para `dist/`, que não é versionada (está no `.gitignore`); a Vercel gera o próprio build a cada deploy. O JS é dividido por rota: a home fica no arquivo principal, e cada outra página, o Supabase e o Zod ficam em arquivos separados. Se o build voltar a avisar de arquivo acima de 500 kB, procure um import no topo do `main.tsx` ou do layout que puxou uma página ou biblioteca pesada para o JS principal.
 
 ### Pré-visualização do build
 

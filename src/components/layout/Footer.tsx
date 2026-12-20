@@ -1,8 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { Mail, Heart, Lock, ArrowUp } from 'lucide-react';
 import { Github, Linkedin, Instagram } from '../ui/BrandIcons';
 import { useRouter, Link } from '@tanstack/react-router';
-import { ContactModal, buttonClasses } from '../ui';
+import { buttonClasses } from '../ui';
+
+// O modal (e o Zod que ele usa) só é baixado quando alguém vai abri-lo.
+const loadContactModal = () => import('../ui/ContactModal');
+const ContactModal = lazy(loadContactModal);
 
 const socialLinks = [
   {
@@ -57,6 +61,7 @@ const socialLinks = [
 export default function Footer() {
   const currentYear = new Date().getFullYear();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalRequested, setModalRequested] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const router = useRouter();
 
@@ -75,6 +80,7 @@ export default function Footer() {
         formHeading.focus();
       }
     } else {
+      setModalRequested(true);
       setIsModalOpen(true);
     }
   };
@@ -179,7 +185,12 @@ export default function Footer() {
             <p className="mb-5 max-w-xs text-sm leading-6 text-fg-2">
               Fala com a gente. Dúvidas, sugestões ou ideias malucas? Estamos aqui pra ouvir você.
             </p>
-            <button onClick={handleEnviarMensagem} className={buttonClasses('secondary', 'sm')}>
+            <button
+              onClick={handleEnviarMensagem}
+              onPointerEnter={loadContactModal}
+              onFocus={loadContactModal}
+              className={buttonClasses('secondary', 'sm')}
+            >
               Enviar mensagem
             </button>
           </div>
@@ -209,7 +220,11 @@ export default function Footer() {
           </p>
         </div>
       </div>
-      <ContactModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+      {modalRequested && (
+        <Suspense fallback={null}>
+          <ContactModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+        </Suspense>
+      )}
 
       {/* Botão voltar ao topo */}
       {showScrollTop && (

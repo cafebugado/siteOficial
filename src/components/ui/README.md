@@ -15,6 +15,7 @@ import { LinkButton, Spinner, buttonClasses } from '../ui';
 
 // fora do index; importe direto do arquivo
 import UpdateProfileModal from '../components/ui/UpdateProfileModal';
+const ContactModal = lazy(() => import('../ui/ContactModal')); // carregado sob demanda, como no rodapé
 import MemberAvatar from '../components/ui/MemberAvatar';
 import { Github, Linkedin } from '../components/ui/BrandIcons';
 ```
@@ -30,7 +31,7 @@ import { Github, Linkedin } from '../components/ui/BrandIcons';
 | [ContactModal.tsx](ContactModal.tsx) | `ContactModal` | Formulário de contato em modal (aberto pelo rodapé) |
 | [UpdateProfileModal.tsx](UpdateProfileModal.tsx) | `UpdateProfileModal` (default) | Pedido de atualização de perfil em três passos (página da comunidade) |
 | [MemberAvatar.tsx](MemberAvatar.tsx) | `MemberAvatar` (default) | Foto do GitHub do membro ou as iniciais, em 48px (card) ou 96px (perfil) |
-| [index.ts](index.ts) | tudo acima, menos `BrandIcons`, `UpdateProfileModal` e `MemberAvatar` | Ponto de importação |
+| [index.ts](index.ts) | tudo acima, menos `BrandIcons`, `ContactModal`, `UpdateProfileModal` e `MemberAvatar` | Ponto de importação |
 
 Fora desta pasta, o [card de membro](#card-de-membro-membercard) é um componente local da página da comunidade.
 
@@ -115,10 +116,25 @@ Todas as variantes já trazem raio de 10px, hover por cor, redução leve ao pre
 ## `ContactModal`
 
 ```tsx
-const [open, setOpen] = useState(false);
+// Footer.tsx: o modal (e o Zod) só é baixado quando alguém vai abri-lo
+const loadContactModal = () => import('../ui/ContactModal');
+const ContactModal = lazy(loadContactModal);
 
-<ContactModal isOpen={open} onClose={() => setOpen(false)} />
+const [open, setOpen] = useState(false);
+const [requested, setRequested] = useState(false);
+
+<button onPointerEnter={loadContactModal} onFocus={loadContactModal} onClick={() => { setRequested(true); setOpen(true); }}>
+  Enviar mensagem
+</button>
+
+{requested && (
+  <Suspense fallback={null}>
+    <ContactModal isOpen={open} onClose={() => setOpen(false)} />
+  </Suspense>
+)}
 ```
+
+O `ContactModal` não é exportado pelo `index.ts`: se fosse, quem importa do `index` levaria o modal e o Zod para o JS principal. Ele é carregado sob demanda com `lazy`; passar o mouse ou focar o botão já começa o download.
 
 Formulário com nome, email, assunto e mensagem, validado com Zod e enviado para `/api/contact` (Resend). Depois do envio, mostra uma tela de agradecimento, que fecha sozinha após 6 segundos. Fecha com Esc ou com clique fora e trava a rolagem da página enquanto está aberto.
 
