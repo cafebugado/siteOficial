@@ -19,6 +19,7 @@ Referência visual do site oficial. Os valores aqui são os que estão no códig
 13. [Texto da interface](#texto-da-interface)
 14. [Responsividade](#responsividade)
 15. [Evite](#evite)
+16. [Revisão visual e publicação](#revisão-visual-e-publicação)
 
 ---
 
@@ -584,3 +585,14 @@ Nenhum texto abaixo de 11px. Conteúdo denso fica mais simples no celular, em ve
 - Cards com caixa de ícone colorida + título em negrito + frase vaga, repetidos em grade.
 - `transition-all`, `hover:scale`, `hover:-translate-y`, `animate-pulse` em algo que não está carregando.
 - Valores arbitrários fora da grade de 4px (`mt-[13px]`).
+
+## Revisão visual e publicação
+
+O fluxo de branches, aprovação e merge até `prod` está no README, em [Subida para produção](README.md#subida-para-produção). Aqui fica só o que conferir no visual em cada etapa.
+
+| Etapa | O que conferir |
+|---|---|
+| Antes de abrir o PR para `dev` | `pnpm lint` e `pnpm build` sem erros. No `pnpm dev`, as telas alteradas nos temas claro e escuro, no celular (390px) e no desktop (1440px), com os [estados de tela](#estados-de-tela) que se aplicam (carregando, erro, vazio). Navegação por teclado com o foco visível, e o sistema com "reduzir movimento" ligado |
+| No PR para `dev` | O deploy de preview da Vercel (link no check "Vercel" do PR) é onde a revisão visual acontece. Se o PR muda um token, uma classe de `styles.ts` ou um padrão, atualize este guia no mesmo PR |
+| No PR de `dev` para `prod` | Abra o preview de `dev` nas páginas que mudaram desde a última subida. Na descrição, liste as mudanças visuais e qualquer mudança nos [navegadores suportados](#navegadores) |
+| Depois do merge em `prod` | Abra https://cafebugado.com.br nas páginas que mudaram, nos dois temas e no celular, e confira se não há erros no console |
