@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useEffectEvent } from 'react'
 import { X, ArrowRight, ArrowLeft, CheckCircle, UserCog } from 'lucide-react'
 import { z } from 'zod'
 import { toast } from 'sonner'
@@ -46,9 +46,12 @@ export default function UpdateProfileModal({ isOpen, onClose }: Props) {
     return () => { document.body.style.overflow = '' }
   }, [isOpen])
 
+  // Sempre chama a versão atual de handleClose, sem recriar o listener a cada render
+  const onEscape = useEffectEvent(() => handleClose())
+
   useEffect(() => {
     if (!isOpen) return
-    const handleKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') handleClose() }
+    const handleKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') onEscape() }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [isOpen])

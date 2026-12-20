@@ -13,7 +13,7 @@ Rotas, navegação e links externos do site oficial. O roteamento usa o **TanSta
 | `/contato` | [ContactPage](src/pages/ContactPage.tsx) → [Contact](src/components/home/Contact.tsx) | Canais de contato e formulário |
 | qualquer outra | [NotFound](src/pages/NotFound.tsx) | Página 404 |
 
-Todas as rotas, inclusive a 404, aparecem dentro do layout raiz (`RootLayout`), com header, rodapé e a barra inferior no celular.
+Todas as rotas, inclusive a 404, aparecem dentro do layout raiz ([RootLayout](src/components/layout/RootLayout.tsx)), com header, rodapé e a barra inferior no celular.
 
 ### Estados de cada página
 
@@ -42,7 +42,7 @@ const router = createRouter({ routeTree });
 ```
 
 - **404:** a rota `$` captura qualquer caminho que nenhuma outra rota atendeu, inclusive caminhos com várias partes (`/a/b/c`, `/comunidade/abc/extra`). Rotas estáticas e com parâmetro têm prioridade sobre ela. Não troque `$` por `*`: o TanStack trata `*` como texto literal e cai no "Not Found" padrão.
-- **Rolagem:** o componente `ScrollToTop` volta ao topo a cada mudança de rota.
+- **Rolagem:** o componente `ScrollToTop`, dentro do `RootLayout`, volta ao topo a cada mudança de rota.
 - **Item ativo no menu:** `/` só fica ativo na página inicial. As outras rotas ficam ativas também nas subpáginas, então "Comunidade" continua destacado em `/comunidade/$id`.
 - **Vercel:** o [vercel.json](vercel.json) entrega o `index.html` para qualquer caminho que não seja um arquivo, e o roteador resolve a rota no navegador:
 

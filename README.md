@@ -45,6 +45,7 @@ src/
 │   │   ├── Events.tsx         # Lista de eventos via Supabase (usada em /eventos)
 │   │   └── Contact.tsx        # Canais de contato e formulário (usado em /contato)
 │   ├── layout/
+│   │   ├── RootLayout.tsx     # Layout de todas as rotas (header, rodapé, volta ao topo)
 │   │   ├── Header.tsx         # Navegação desktop + barra inferior no celular
 │   │   ├── Footer.tsx         # Rodapé, modal de contato e botão de voltar ao topo
 │   │   └── ThemeToggle.tsx    # Alternância entre tema claro e escuro
@@ -57,7 +58,8 @@ src/
 │       ├── UpdateProfileModal.tsx
 │       └── index.ts
 ├── context/
-│   └── ThemeContext.tsx       # Tema claro/escuro (salvo no localStorage)
+│   ├── ThemeContext.tsx       # ThemeProvider: tema claro/escuro (salvo no localStorage)
+│   └── theme.ts               # Contexto do tema e hook useTheme
 ├── lib/
 │   ├── supabase.ts            # Cliente Supabase — eventos
 │   └── supabaseCommunity.ts   # Cliente Supabase — membros da comunidade
