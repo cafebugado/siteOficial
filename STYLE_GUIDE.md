@@ -472,7 +472,7 @@ Aqui, a riqueza visual vem dos avatares reais dos membros. Não há ilustração
 - **Redes:** botões só de ícone, 32px (`h-8 w-8 rounded-control text-fg-3 hover:bg-raised hover:text-fg`), ícones de 18px, cada um com `aria-label` ("LinkedIn de {nome}"). A linha inteira só existe quando o membro tem pelo menos uma rede, e o `mt-auto` a prende no pé do card para alinhar os cards da mesma linha.
 - **Hover:** só a borda muda, como nos outros cards.
 
-**Avatar:**
+**Avatar:** componente [MemberAvatar](src/components/ui/MemberAvatar.tsx), o mesmo no card (`size="sm"`) e no perfil (`size="lg"`).
 
 | Onde | Tamanho | Classes |
 |---|---|---|
