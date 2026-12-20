@@ -76,7 +76,7 @@ export default function Header() {
                     <Lock className="h-3 w-3" strokeWidth={2} aria-hidden="true" />
                     <span
                       role="tooltip"
-                      className="pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-tag border border-line bg-surface px-2 py-1 text-meta text-fg-2 shadow-float opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
+                      className="pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-tag border border-line bg-surface px-2 py-1 text-meta text-fg-2 shadow-float opacity-0 transition-[opacity,translate] duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
                     >
                       {item.badge}
                     </span>

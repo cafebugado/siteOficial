@@ -77,7 +77,7 @@ function DateBadge({ label }: { label: string }) {
       className={`absolute top-3 left-3 rounded-tag px-2 py-1 text-meta font-medium ${
         label === 'Hoje'
           ? 'bg-accent text-white'
-          : 'border border-line bg-surface/90 text-fg backdrop-blur-sm'
+          : 'border border-line bg-surface/90 text-fg backdrop-blur-xs'
       }`}
     >
       {label}

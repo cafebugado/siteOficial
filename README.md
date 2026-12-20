@@ -11,7 +11,7 @@ Site oficial da comunidade **Café Bugado**, um espaço para desenvolvedores, de
 | Framework | React 19 + TypeScript 6 |
 | Build | Vite 8 |
 | Roteamento | TanStack Router v1 |
-| Estilização | Tailwind CSS v3 |
+| Estilização | Tailwind CSS v4 (plugin `@tailwindcss/vite`, tokens no `@theme` de `src/index.css`) |
 | Ícones | Lucide React 1 (ícones de marca em `src/components/ui/BrandIcons.tsx`) |
 | Banco de dados | Supabase (eventos e membros da comunidade, somente leitura) |
 | E-mail | Resend (função serverless em `api/contact.js`) |
@@ -68,9 +68,8 @@ src/
 │   ├── MemberProfile.tsx      # /comunidade/$id
 │   ├── ContactPage.tsx        # /contato
 │   └── NotFound.tsx           # 404
-├── index.css                  # Variáveis de tema, foco, animações e scrollbar
+├── index.css                  # Tokens do Tailwind (@theme), variáveis de tema, foco e animações
 └── main.tsx                   # Entry point + definição das rotas
-tailwind.config.js             # Tokens visuais (cores, tipografia, raios, sombras, easing)
 ```
 
 ---
@@ -92,7 +91,9 @@ Detalhes de navegação e links externos em [ROTAS.md](ROTAS.md).
 
 ## Visual
 
-Neutros quentes em tom de café, nos temas claro e escuro, com o roxo do mascote como único destaque. O terminal do Hero e o cursor `▋` no fim dos títulos são a assinatura do site. As cores vêm de variáveis CSS em `src/index.css`, expostas como classes Tailwind (`bg-canvas`, `bg-surface`, `text-fg`, `text-fg-2`, `text-accent-ink`, `border-line`...), que já funcionam nos dois temas.
+Neutros quentes em tom de café, nos temas claro e escuro, com o roxo do mascote como único destaque. O terminal do Hero e o cursor `▋` no fim dos títulos são a assinatura do site. As cores vêm de variáveis CSS em `src/index.css`, expostas como classes Tailwind pelo bloco `@theme` do mesmo arquivo (`bg-canvas`, `bg-surface`, `text-fg`, `text-fg-2`, `text-accent-ink`, `border-line`...), que já funcionam nos dois temas.
+
+O Tailwind 4 usa recursos de CSS modernos, então o site exige Safari 16.4+, Chrome 111+ ou Firefox 128+.
 
 Antes de criar ou alterar telas, leia o [STYLE_GUIDE.md](STYLE_GUIDE.md).
 

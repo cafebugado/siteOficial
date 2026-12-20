@@ -168,7 +168,7 @@ export default function Contact() {
             <h2
               id="fale-com-a-comunidade"
               tabIndex={-1}
-              className="mb-6 text-h3 text-fg outline-none"
+              className="mb-6 text-h3 text-fg outline-hidden"
             >
               Fale com a comunidade
             </h2>
