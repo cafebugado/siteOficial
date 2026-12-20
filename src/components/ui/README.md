@@ -28,6 +28,8 @@ import UpdateProfileModal from '../components/ui/UpdateProfileModal';
 | [UpdateProfileModal.tsx](UpdateProfileModal.tsx) | `UpdateProfileModal` (default) | Pedido de atualização de perfil em três passos (página da comunidade) |
 | [index.ts](index.ts) | tudo acima, menos `UpdateProfileModal` | Ponto de importação |
 
+Fora desta pasta, o [card de membro](#card-de-membro-membercard) é um componente local da página da comunidade.
+
 ## Classes compartilhadas (`styles.ts`)
 
 Use estas funções sempre que um elemento precisar parecer botão ou campo, mesmo quando ele não for o componente `Button`: um `<a>`, um `Link` do TanStack, um `<label>`. Assim todas as telas têm as mesmas medidas.
@@ -140,6 +142,60 @@ Formulário com nome, email, assunto e mensagem, validado com Zod e enviado para
 
 Três passos: identificação (nome e email), escolha dos campos e novos valores. A solicitação é enviada por `/api/contact`, e depois aparece uma tela de confirmação. Fecha com Esc ou com clique fora; ao fechar, o formulário volta ao primeiro passo.
 
+## Card de membro (`MemberCard`)
+
+O `MemberCard` não fica nesta pasta e não é exportado. É uma função local de [CommunityPage.tsx](../../pages/CommunityPage.tsx), usada só na grade de `/comunidade`. O visual completo está no [STYLE_GUIDE.md](../../../STYLE_GUIDE.md#página-da-comunidade).
+
+> Não confunda com o `MemberCard` de [components/home/Community.tsx](../home/Community.tsx): esse é antigo, não está em nenhuma rota e usa os tokens visuais anteriores.
+
+```tsx
+<div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+  {filtered.map((member) => (
+    <MemberCard key={member.id} member={member} />
+  ))}
+</div>
+```
+
+| Prop | Tipo |
+|---|---|
+| `member` | `Member`, a interface local com as colunas lidas de `community_members` (`id`, `full_name`, `city`, `uf`, `interest_area`, `job_title`, `experience_level`, `availability`, `linkedin_url`, `github_url`, `portfolio_url`, `whatsapp`) |
+
+### Estrutura
+
+```tsx
+<article className="relative flex h-full flex-col rounded-card border border-line bg-surface p-5 ...">
+  <Avatar member={member} />                 {/* 48px: foto do GitHub ou iniciais */}
+  <h3>
+    <Link to="/comunidade/$id" params={{ id: member.id }} className="after:absolute after:inset-0 ...">
+      {member.full_name}
+    </Link>
+  </h3>
+  <InfoRow label="Cargo atual" value={...} /> {/* só os campos preenchidos */}
+  <div className="relative z-10 mt-auto ..."> {/* redes, só se houver alguma */}
+    <a href={member.linkedin_url} target="_blank" aria-label="LinkedIn de {nome}">...</a>
+  </div>
+</article>
+```
+
+- **Link esticado:** o card é um `article`, não um link. O único link para o perfil é o nome, e o `::after` dele cobre o card inteiro, então clicar ou tocar em qualquer ponto abre `/comunidade/$id`. O contorno de foco também é desenhado no `::after` e envolve o card.
+- **Não envolva o card num `<Link>`.** As redes ficariam como links dentro de outro link, o que o HTML não permite e confunde leitores de tela.
+- **Camadas:** a linha de redes usa `relative z-10` para ficar acima da camada do link. Qualquer outro elemento clicável que entrar no card precisa do mesmo; não use `stopPropagation` para isso.
+- **Redes:** LinkedIn, GitHub e WhatsApp são botões só de ícone (32px, com `aria-label` "{Rede} de {nome}"). Portfólio é um botão com texto, alinhado à direita. Todas abrem em nova aba.
+- **Ordem dos dados:** cargo atual, área de interesse, nível de experiência e disponibilidade. Campos vazios não aparecem.
+- **Altura:** o card usa `h-full` e a linha de redes usa `mt-auto`, para os cards da mesma linha terminarem alinhados.
+
+### Funções auxiliares (locais)
+
+| Função | O que faz |
+|---|---|
+| `Avatar` | Mostra a foto de `avatars.githubusercontent.com/{usuário}` e, se não houver GitHub ou a imagem falhar (`onError`), as iniciais |
+| `getGithubAvatarUrl(url)` | Extrai o usuário de `github_url` e monta o endereço da foto; devolve `null` se a URL for inválida |
+| `getInitials(name)` | Até duas iniciais, em maiúsculas |
+| `getWhatsappUrl(phone)` | Mantém só os dígitos e monta `https://wa.me/55{dígitos}` |
+| `InfoRow` | Par rótulo/valor (`text-meta text-fg-3` sobre `text-sm text-fg`) |
+
+[MemberProfile.tsx](../../pages/MemberProfile.tsx) tem cópias próprias de `Avatar` (em 96px), `getGithubAvatarUrl` e `getWhatsappUrl`. Se o card ou essas funções forem usados em outra tela, mova-os para esta pasta (o card) e para `src/lib/` (as funções), e importe nas duas páginas, em vez de criar uma terceira cópia.
+
 ## Personalização
 
 - Classes passadas em `className` são somadas ao final. Use para largura, margem e alinhamento (`w-full sm:w-auto`, `mt-2`).
@@ -151,5 +207,6 @@ Três passos: identificação (nome e email), escolha dos campos e novos valores
 1. Use as classes de `styles.ts` e os tokens do [STYLE_GUIDE.md](../../../STYLE_GUIDE.md). Os tokens já funcionam nos temas claro e escuro, sem `dark:`.
 2. Tipe as props com TypeScript e aceite `className`.
 3. Para modais, siga o padrão existente: `role="dialog"`, `aria-modal="true"`, rótulo, fechamento com Esc e clique fora.
+   Para cards clicáveis que têm outros links dentro, use o link esticado do [card de membro](#card-de-membro-membercard).
 4. Exporte em [index.ts](index.ts).
 5. Documente aqui e, se for um padrão novo, no style guide.
