@@ -23,23 +23,6 @@
     <meta name="twitter:title" content="Comunidade Café Bugado" />
     <meta name="twitter:description" content="Uma comunidade de tecnologia para desenvolvedores e entusiastas compartilharem conhecimento, experiências e, claro, bugs." />
     <meta name="twitter:image" content="https://cafebugado.com.br/og-image.jpg" />
-    <!--
-      Em /eventos, abre a conexão com o Supabase enquanto o JS ainda baixa: a lista de
-      eventos (e o banner, que é o maior elemento da tela) depende dessa consulta.
-      Só nessa rota, para não abrir conexão à toa nas outras. O Vite troca
-      %VITE_SUPABASE_URL% pelo valor do ambiente no build; sem ele, não faz nada.
-    -->
-    <script>
-      (function () {
-        var url = '%VITE_SUPABASE_URL%'
-        if (url.indexOf('https://') !== 0 || location.pathname.indexOf('/eventos') !== 0) return
-        var link = document.createElement('link')
-        link.rel = 'preconnect'
-        link.href = url
-        link.crossOrigin = ''
-        document.head.appendChild(link)
-      })()
-    </script>
   </head>
   <body>
     <div id="root"></div>
