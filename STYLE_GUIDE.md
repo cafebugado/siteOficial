@@ -175,7 +175,7 @@ As tags mostram um pontinho na cor `cor` que vem do banco; o fundo da tag é sem
 | Inter | `font-sans` (padrão) | Toda a interface |
 | JetBrains Mono | `font-mono` | Terminal, metadados curtos, ano do rodapé, contagens, o número da 404 |
 
-As duas fontes são servidas pelo próprio site, em `public/fonts/`: a Inter nos pesos 400, 500 e 600 (arquivos estáticos do `rsms.me`, que têm os recursos `cv11` e `ss01` ligados no `body`; a versão do Google Fonts não tem) e a JetBrains Mono variável do Google Fonts, separada em latino e latino estendido. Os `@font-face` ficam no topo de `src/index.css`, com `font-display: swap`: o texto aparece na fonte do sistema e troca quando a fonte chega. Não use `preload` nelas (os arquivos da Inter têm 110 KB cada e disputam a banda com o JS no celular) nem volte a carregá-las de outro domínio, porque as duas coisas atrasam a primeira exibição da página.
+As duas fontes são servidas pelo próprio site, em `public/fonts/`: a Inter nos pesos 400, 500 e 600 (arquivos estáticos do `rsms.me`, que têm os recursos `cv11` e `ss01` ligados no `body`; a versão do Google Fonts não tem) e a JetBrains Mono variável do Google Fonts, separada em latino e latino estendido. Os `@font-face` ficam no topo de `src/index.css`, com `font-display: swap`: o texto aparece na fonte do sistema e troca quando a fonte chega. Não use `preload` nelas (os arquivos da Inter têm 110 KB cada e disputam a banda com o JS no celular) nem volte a carregá-las de outro domínio, porque as duas coisas atrasam a primeira exibição da página. O `vercel.json` serve `/fonts/*` com cache de 1 ano (`immutable`): ao trocar um arquivo de fonte, mude o nome dele e o `@font-face`.
 
 ### Escala
 
