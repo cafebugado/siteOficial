@@ -118,7 +118,7 @@ As cores neutras mudam com o tema por variáveis CSS em `src/index.css` (`:root`
 | `bg-raised` | `--raised` | `#EFE9DF` | `#262421` | Item ativo, hover, tags, skeletons |
 | `text-fg` | `--fg` | `#1F1B16` | `#EFE9DE` | Texto principal e títulos |
 | `text-fg-2` | `--fg-2` | `#5E554A` | `#AAA398` | Texto secundário, parágrafos de apoio |
-| `text-fg-3` | `--fg-3` | `#7B7266` | `#8A847A` | Metadados, legendas, ícones |
+| `text-fg-3` | `--fg-3` | `#6E665B` | `#958F85` | Metadados, legendas, ícones |
 | `border-line` | — | `fg` a 8% | `fg` a 8% | Bordas finas (padrão) |
 | `border-line-strong` | — | `fg` a 16% | `fg` a 16% | Bordas de campos, botão outline, estados vazios |
 
@@ -175,7 +175,7 @@ As tags mostram um pontinho na cor `cor` que vem do banco; o fundo da tag é sem
 | Inter | `font-sans` (padrão) | Toda a interface |
 | JetBrains Mono | `font-mono` | Terminal, metadados curtos, ano do rodapé, contagens, o número da 404 |
 
-A Inter vem de `rsms.me/inter`, e a JetBrains Mono (pesos 400 e 500) do Google Fonts; os dois carregamentos estão no `index.html`.
+As duas fontes são servidas pelo próprio site, em `public/fonts/`: a Inter nos pesos 400, 500 e 600 (arquivos estáticos do `rsms.me`, que têm os recursos `cv11` e `ss01` ligados no `body`; a versão do Google Fonts não tem) e a JetBrains Mono variável do Google Fonts, separada em latino e latino estendido. Os `@font-face` ficam no topo de `src/index.css`, com `font-display: swap`: o texto aparece na fonte do sistema e troca quando a fonte chega. Não use `preload` nelas (os arquivos da Inter têm 110 KB cada e disputam a banda com o JS no celular) nem volte a carregá-las de outro domínio, porque as duas coisas atrasam a primeira exibição da página.
 
 ### Escala
 
@@ -386,7 +386,7 @@ Nada de pílulas brilhantes nem selos em roxo sólido para categorias.
 
 **Celular (barra inferior):** `fixed bottom-3`, `rounded-card border border-line bg-surface/95 shadow-float`. Cada item é ícone de 18px + rótulo `text-[11px]` sem cortar; os itens usam `flex-auto` para caber os seis. O ativo fica com `bg-raised text-accent-ink`. Os itens "Em breve" têm cadeado no canto e mostram "Em breve" por 2s ao toque. O rodapé usa `pb-28` no celular para não ficar sob a barra.
 
-**Logo:** `logoElemento.png` em 32px + "Café Bugado" em `text-[17px] font-semibold text-fg`. Sem gradiente no nome.
+**Logo:** `logoElemento-64.webp` em 32px + "Café Bugado" em `text-[17px] font-semibold text-fg`. Sem gradiente no nome. O mascote do Hero usa `logoElemento.webp` (192×182, para até 96px). As duas versões saem do `logoElemento.png`, que fica como original; gere sempre com o dobro do tamanho exibido.
 
 ### Rodapé
 
@@ -544,7 +544,7 @@ Regras:
 ## Acessibilidade
 
 - O foco visível vem do CSS global (`:focus-visible`, contorno 2px em `accent-ink`). Não use `focus:outline-hidden` sem colocar um substituto. A regra global fica em `@layer base`, então as classes do Tailwind conseguem sobrescrevê-la; CSS novo e global também deve ir para `@layer base`, senão ele vence as classes (veja [Camadas e CSS próprio](#camadas-e-css-próprio)).
-- Contraste: texto principal e secundário passam de 4,5:1 nos dois temas; `text-fg-3` fica perto de 4,5:1 e é só para metadados.
+- Contraste: os três papéis de texto passam de 4,5:1 em todos os fundos (`canvas`, `deep`, `surface` e `raised`) nos dois temas. `text-fg-3` continua só para metadados.
 - Ícones só de imagem levam `aria-label` (redes sociais, fechar, voltar ao topo).
 - Itens indisponíveis levam `aria-disabled="true"`; a página atual leva `aria-current="page"`.
 - Rótulos e textos de acessibilidade em português.

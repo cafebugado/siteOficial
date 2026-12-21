@@ -1,5 +1,51 @@
 @import 'tailwindcss';
 
+/*
+  Fontes servidas pelo próprio site (public/fonts), para não bloquear a
+  primeira exibição esperando outro domínio.
+  - Inter: os arquivos estáticos do rsms.me (4.1), os mesmos que o site usava.
+    Eles têm os recursos 'cv11' e 'ss01' do body; a versão do Google Fonts não tem.
+  - JetBrains Mono: arquivo variável do Google Fonts. O "-ext" só é baixado se a
+    página tiver caracteres fora do alfabeto latino básico (unicode-range).
+*/
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/inter-regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/inter-medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/inter-semibold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 /* Tema escuro pela classe .dark no <html> (ThemeContext) */
 @custom-variant dark (&:is(.dark *));
 
@@ -124,7 +170,7 @@
   --raised: 239 233 223;      /* #EFE9DF */
   --fg: 31 27 22;             /* #1F1B16 */
   --fg-2: 94 85 74;           /* #5E554A */
-  --fg-3: 123 114 102;        /* #7B7266 */
+  --fg-3: 110 102 91;         /* #6E665B */
   --accent: 109 40 217;       /* #6D28D9 */
   --accent-hover: 91 33 182;  /* #5B21B6 */
   --accent-ink: 109 40 217;   /* #6D28D9 */
@@ -144,7 +190,7 @@
   --raised: 38 36 33;         /* #262421 */
   --fg: 239 233 222;          /* #EFE9DE */
   --fg-2: 170 163 152;        /* #AAA398 */
-  --fg-3: 138 132 122;        /* #8A847A */
+  --fg-3: 149 143 133;        /* #958F85 */
   --accent: 109 40 217;       /* #6D28D9 */
   --accent-hover: 124 58 237; /* #7C3AED */
   --accent-ink: 167 139 250;  /* #A78BFA */

@@ -189,7 +189,9 @@ export default function Hero() {
           <div className="relative mx-auto w-full max-w-lg pt-10 lg:mx-0 lg:justify-self-end animate-rise" style={{ animationDelay: '120ms' }}>
             {/* Mascote apoiado na janela */}
             <img
-              src="/logoElemento.png"
+              src="/logoElemento.webp"
+              width={192}
+              height={182}
               alt=""
               aria-hidden="true"
               className="pointer-events-none absolute right-6 top-0 z-10 h-20 w-20 object-contain drop-shadow-[0_6px_8px_rgba(26,21,18,0.25)] sm:h-24 sm:w-24 sm:-top-2"

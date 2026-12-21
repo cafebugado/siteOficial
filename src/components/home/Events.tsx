@@ -85,7 +85,9 @@ function DateBadge({ label }: { label: string }) {
   );
 }
 
-function EventCard({ event }: { event: Evento }) {
+// index: posição na grade. As três primeiras imagens aparecem sem rolar a página no computador,
+// então não usam lazy; a primeira é a maior da tela no celular e ganha prioridade de download.
+function EventCard({ event, index }: { event: Evento; index: number }) {
   const dateLabel = getEventDateLabel(event.data_evento);
   const eventoUrl = `${EVENTOS_BASE_URL}/eventos/${event.id}`;
 
@@ -102,7 +104,9 @@ function EventCard({ event }: { event: Evento }) {
           <img
             src={event.imagem}
             alt={event.nome}
-            loading="lazy"
+            loading={index < 3 ? 'eager' : 'lazy'}
+            fetchPriority={index === 0 ? 'high' : undefined}
+            decoding="async"
             className="h-full w-full object-cover"
           />
           {dateLabel && <DateBadge label={dateLabel} />}
@@ -285,6 +289,8 @@ export default function Events() {
 
         {!loading && !error && events.length > 0 && (
           <>
+            {/* Só para leitores de tela: liga o h1 da página aos h3 dos cards. */}
+            <h2 className="sr-only">Lista de eventos</h2>
             <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
               {events.slice(0, visible).map((event, index) => (
                 <div
@@ -292,7 +298,7 @@ export default function Events() {
                   className="h-full animate-rise"
                   style={{ animationDelay: `${Math.min(index, 5) * 50}ms` }}
                 >
-                  <EventCard event={event} />
+                  <EventCard event={event} index={index} />
                 </div>
               ))}
             </div>
