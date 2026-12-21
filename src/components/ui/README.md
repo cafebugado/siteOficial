@@ -188,7 +188,7 @@ O `MemberCard` não fica nesta pasta e não é exportado. É uma função local 
 
 ### `MemberAvatar`
 
-Compartilhado entre o card e o perfil ([MemberProfile.tsx](../../pages/MemberProfile.tsx)). Mostra a foto de `avatars.githubusercontent.com/{usuário}` e, se não houver GitHub ou a imagem falhar (`onError`), as iniciais.
+Compartilhado entre o card e o perfil ([MemberProfile.tsx](../../pages/MemberProfile.tsx)). Mostra a foto de `avatars.githubusercontent.com/{usuário}` e, se não houver GitHub ou a imagem falhar (`onError`), as iniciais. A foto é pedida com o dobro do tamanho exibido (`?s=96` no `sm`, `?s=192` no `lg`), para ficar nítida em telas de alta densidade sem baixar os 460×460 padrão, e a `<img>` leva `width` e `height` para o navegador reservar o espaço.
 
 ```tsx
 import MemberAvatar from '../components/ui/MemberAvatar'
@@ -209,7 +209,7 @@ Usadas pelo `MemberAvatar` e pelas duas páginas. Importe daqui em vez de copiar
 | Função | O que faz |
 |---|---|
 | `getGithubUsername(url)` | Extrai o usuário de `github_url`; devolve `null` se não houver URL ou ela for inválida |
-| `getGithubAvatarUrl(url)` | Monta o endereço da foto do GitHub a partir de `github_url`, ou `null` |
+| `getGithubAvatarUrl(url, size?)` | Monta o endereço da foto do GitHub a partir de `github_url`, ou `null`. Com `size`, pede a foto nesse tamanho (`?s=`) em vez dos 460×460 padrão |
 | `getInitials(name)` | Até duas iniciais, em maiúsculas |
 | `getWhatsappUrl(phone)` | Mantém só os dígitos e monta `https://wa.me/55{dígitos}` |
 

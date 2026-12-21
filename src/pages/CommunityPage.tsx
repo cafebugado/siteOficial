@@ -219,6 +219,8 @@ export default function CommunityPage() {
                 {members.length} membros cadastrados
               </p>
             )}
+            {/* Enquanto carrega, reserva a linha do contador para a página não pular quando ele aparece. */}
+            {loading && <div className="mt-3 h-4 w-40 rounded-tag bg-raised animate-pulse" aria-hidden="true" />}
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <a
@@ -237,6 +239,14 @@ export default function CommunityPage() {
             </button>
           </div>
         </header>
+
+        {/* Enquanto carrega, reserva o espaço da busca (mesma altura) para a grade não pular. */}
+        {loading && (
+          <div className="mb-8 flex gap-3" aria-hidden="true">
+            <div className="h-11 flex-1 rounded-control bg-raised animate-pulse" />
+            <div className="h-11 w-28 rounded-control bg-raised animate-pulse" />
+          </div>
+        )}
 
         {/* Search + Filters — só exibe com 50+ membros */}
         {members.length >= 50 && <div className="mb-8 space-y-3">
@@ -351,11 +361,15 @@ export default function CommunityPage() {
             <p className="mt-1 text-sm text-fg-2">Tente ajustar os filtros ou a busca</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filtered.map((member) => (
-              <MemberCard key={member.id} member={member} />
-            ))}
-          </div>
+          <>
+            {/* Só para leitores de tela: liga o h1 da página aos h3 dos cards. */}
+            <h2 className="sr-only">Membros</h2>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {filtered.map((member) => (
+                <MemberCard key={member.id} member={member} />
+              ))}
+            </div>
+          </>
         )}
       </div>
     </div>
