@@ -309,7 +309,7 @@ import { LinkButton, buttonClasses } from '../components/ui';
 Regras:
 - No máximo uma ação principal e uma secundária lado a lado.
 - No celular, os botões de topo de página ocupam a largura toda (`w-full sm:w-auto`).
-- Botões de envio, enquanto enviam, ficam `disabled` e mostram o [Spinner](src/components/ui/Spinner.tsx) (16px, `animate-spin`) com o próprio texto de envio ("Enviando..."), como no formulário de [Contact.tsx](src/components/home/Contact.tsx).
+- Botões de envio, enquanto enviam, ficam `disabled` e mostram o [Spinner](src/components/ui/Spinner.tsx) (16px, `animate-spin`) com o próprio texto de envio ("Enviando..."), como no [formulário de contato](src/components/ui/ContactForm.tsx).
 - Hover muda a cor; pressionar reduz para `scale-[0.98]`. Nada de levantar o botão no hover.
 
 ### Campos de formulário
