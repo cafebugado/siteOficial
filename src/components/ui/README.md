@@ -28,10 +28,11 @@ import { Github, Linkedin } from '../components/ui/BrandIcons';
 | [LinkButton.tsx](LinkButton.tsx) | `LinkButton` | Link `<a>` com aparência de botão |
 | [BrandIcons.tsx](BrandIcons.tsx) | `Github`, `Linkedin`, `Instagram` | Ícones de marca que a lucide-react 1 removeu; mesmo desenho e mesmas props dos ícones do Lucide. Importe direto do arquivo |
 | [Spinner.tsx](Spinner.tsx) | `Spinner` | Spinner de 16px dos botões de envio; herda a cor do texto do botão |
+| [ContactForm.tsx](ContactForm.tsx) | `ContactForm` (default) | Campos do formulário de contato, usados na página `/contato` e no modal |
 | [ContactModal.tsx](ContactModal.tsx) | `ContactModal` | Formulário de contato em modal (aberto pelo rodapé) |
 | [UpdateProfileModal.tsx](UpdateProfileModal.tsx) | `UpdateProfileModal` (default) | Pedido de atualização de perfil em três passos (página da comunidade) |
 | [MemberAvatar.tsx](MemberAvatar.tsx) | `MemberAvatar` (default) | Foto do GitHub do membro ou as iniciais, em 48px (card) ou 96px (perfil) |
-| [index.ts](index.ts) | tudo acima, menos `BrandIcons`, `ContactModal`, `UpdateProfileModal` e `MemberAvatar` | Ponto de importação |
+| [index.ts](index.ts) | tudo acima, menos `BrandIcons`, `ContactForm`, `ContactModal`, `UpdateProfileModal` e `MemberAvatar` | Ponto de importação |
 
 Fora desta pasta, o [card de membro](#card-de-membro-membercard) é um componente local da página da comunidade.
 
@@ -113,6 +114,27 @@ Todas as variantes já trazem raio de 10px, hover por cor, redução leve ao pre
 
 `LinkButton` gera um `<a>` comum, que recarrega a página. Para navegar entre rotas internas sem recarregar, use o `Link` do TanStack Router com `buttonClasses`.
 
+## `ContactForm`
+
+```tsx
+import ContactForm from '../ui/ContactForm';
+import { useContactForm } from '../../lib/useContactForm';
+
+const contactForm = useContactForm(() => toast.success('Mensagem enviada com sucesso! Retornaremos em breve.'));
+
+<ContactForm state={contactForm} idPrefix="contato" messageRows={5} />
+```
+
+O mesmo formulário (nome, email, assunto e mensagem) da página [/contato](../home/Contact.tsx) e do `ContactModal`. A lógica fica no hook [useContactForm](../../lib/useContactForm.ts): validação com Zod, envio para `/api/contact` (Resend) e erros em toast. Depois de um envio aceito, o hook limpa o formulário e chama a função passada; cada tela decide o que mostrar (a página, um toast; o modal, a tela de agradecimento).
+
+| Prop | Tipo | Para quê |
+|---|---|---|
+| `state` | retorno de `useContactForm` | Valores, erros e envio |
+| `idPrefix` | `string` | Prefixo dos ids dos campos (`contato-name`, `modal-name`…), para não repetir ids quando a página e o modal estão abertos juntos |
+| `messageRows` | `number` | Altura inicial da mensagem: 5 na página, 4 no modal |
+
+O hook é chamado pelo componente que mostra o formulário, não dentro dele. Assim o modal, que continua montado quando fecha, guarda o texto digitado até a próxima abertura.
+
 ## `ContactModal`
 
 ```tsx
@@ -136,7 +158,7 @@ const [requested, setRequested] = useState(false);
 
 O `ContactModal` não é exportado pelo `index.ts`: se fosse, quem importa do `index` levaria o modal e o Zod para o JS principal. Ele é carregado sob demanda com `lazy`; passar o mouse ou focar o botão já começa o download.
 
-Formulário com nome, email, assunto e mensagem, validado com Zod e enviado para `/api/contact` (Resend). Depois do envio, mostra uma tela de agradecimento, que fecha sozinha após 6 segundos. Fecha com Esc ou com clique fora e trava a rolagem da página enquanto está aberto.
+Mostra o [`ContactForm`](#contactform). Depois do envio, mostra uma tela de agradecimento, que fecha sozinha após 6 segundos. Fecha com Esc ou com clique fora e trava a rolagem da página enquanto está aberto.
 
 ## `UpdateProfileModal`
 

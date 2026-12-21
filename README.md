@@ -53,6 +53,7 @@ src/
 │       ├── styles.ts          # Classes compartilhadas de botão e campo
 │       ├── BrandIcons.tsx     # Ícones de GitHub, LinkedIn e Instagram (fora da lucide-react 1)
 │       ├── LinkButton.tsx
+│       ├── ContactForm.tsx    # Campos do formulário de contato (página /contato e modal)
 │       ├── ContactModal.tsx
 │       ├── UpdateProfileModal.tsx
 │       ├── MemberAvatar.tsx   # Foto do GitHub ou iniciais do membro (card e perfil)
@@ -64,6 +65,7 @@ src/
 ├── lib/
 │   ├── member.ts              # Funções dos dados de membro (avatar do GitHub, iniciais, WhatsApp)
 │   ├── useDocumentTitle.ts    # Título da aba por página
+│   ├── useContactForm.ts      # Estado, validação (Zod) e envio do formulário de contato
 │   ├── supabase.ts            # Cliente Supabase — eventos
 │   └── supabaseCommunity.ts   # Cliente Supabase — membros da comunidade
 ├── pages/
