@@ -95,7 +95,7 @@ export default function Footer() {
         <div className="hidden md:grid md:grid-cols-3 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] gap-10 mb-12">
           <div className="space-y-4 md:col-span-3 lg:col-span-1">
             <div className="flex items-center gap-2.5">
-              <img src="/logoElemento.png" alt="" className="h-8 w-8 object-contain" />
+              <img src="/logoElemento-64.webp" width={64} height={61} alt="" className="h-8 w-8 object-contain" />
               <span className="text-[17px] font-semibold tracking-[-0.01em] text-fg">
                 Café Bugado
               </span>
@@ -121,7 +121,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="mb-4 text-sm font-medium text-fg">Navegação</h3>
+            <h2 className="mb-4 text-sm font-medium text-fg">Navegação</h2>
             <ul className="space-y-3">
               {[
                 { name: 'Início', href: '/' },
@@ -149,7 +149,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="mb-4 text-sm font-medium text-fg">Recursos</h3>
+            <h2 className="mb-4 text-sm font-medium text-fg">Recursos</h2>
             <ul className="space-y-3">
               {[
                 { name: 'Artigos', href: null },
@@ -181,7 +181,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="mb-4 text-sm font-medium text-fg">Contato</h3>
+            <h2 className="mb-4 text-sm font-medium text-fg">Contato</h2>
             <p className="mb-5 max-w-xs text-sm leading-6 text-fg-2">
               Fala com a gente. Dúvidas, sugestões ou ideias malucas? Estamos aqui pra ouvir você.
             </p>

@@ -55,7 +55,7 @@ export default function Header() {
           <div className="flex h-16 items-center justify-between gap-6">
             {/* Logo */}
             <Link to="/" className="flex items-center gap-2.5 rounded-control">
-              <img src="/logoElemento.png" alt="" className="h-8 w-8 object-contain" />
+              <img src="/logoElemento-64.webp" width={64} height={61} alt="" className="h-8 w-8 object-contain" />
               <span className="text-[17px] font-semibold tracking-[-0.01em] text-fg">
                 Café Bugado
               </span>

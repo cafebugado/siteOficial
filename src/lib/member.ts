@@ -36,9 +36,11 @@ export function getGithubUsername(url: string | null): string | null {
   }
 }
 
-export function getGithubAvatarUrl(url: string | null): string | null {
+// size: lado da foto em pixels. Sem ele, o GitHub manda 460x460.
+export function getGithubAvatarUrl(url: string | null, size?: number): string | null {
   const username = getGithubUsername(url)
-  return username ? `https://avatars.githubusercontent.com/${username}` : null
+  if (!username) return null
+  return `https://avatars.githubusercontent.com/${username}${size ? `?s=${size}` : ''}`
 }
 
 export function getWhatsappUrl(phone: string | null): string | null {
