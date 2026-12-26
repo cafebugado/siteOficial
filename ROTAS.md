@@ -165,9 +165,9 @@ Os itens vêm do array `navItems` em [Header.tsx](src/components/layout/Header.t
 
 ## Rotas em produção
 
-O caminho de `dev` até `prod` (PR, aprovação e merge commit) está no README, em [Subida para produção](README.md#subida-para-produção). O que muda para as rotas:
+O caminho de `develop` até `main` (PR, aprovação e merge commit) está no README, em [Publicação](README.md#publicação). O que muda para as rotas:
 
-- **`dev` e `prod` usam a mesma configuração.** As duas branches têm o mesmo `vercel.json`. Uma rota que funciona no preview de `dev` funciona igual em `cafebugado.com.br`.
+- **`develop` e `main` usam a mesma configuração.** As duas branches têm o mesmo `vercel.json`. Uma rota que funciona no preview de `develop` funciona igual em `cafebugado.com.br`.
 - **Toda rota responde HTTP 200.** O `vercel.json` entrega o `index.html` para qualquer caminho que não seja arquivo, inclusive os que caem na 404. A página "não encontrada" é desenhada pelo roteador no navegador, sem status 404 do servidor.
 - **`/api/contact` é exceção.** É a função serverless do formulário de contato ([api/contact.js](api/contact.js)). A Vercel a atende no passo `"handle": "filesystem"`, antes da regra que manda tudo para o `index.html`, então ela não passa pelo roteador. Só aceita `POST`.
 - **Arquivo inexistente também recebe o `index.html`.** Um caminho como `/assets/arquivo-antigo.js` responde HTML com status 200, e não 404.
@@ -206,7 +206,7 @@ const routeTree = rootRoute.addChildren([
 
 5. Se o item também aparece no rodapé como "Em breve", troque `href: null` pela rota em [Footer.tsx](src/components/layout/Footer.tsx).
 6. Se a rota for uma página fixa, acrescente um `<url><loc>https://cafebugado.com.br/desafios</loc></url>` em [public/sitemap.xml](public/sitemap.xml).
-7. Atualize a tabela de [Rotas](#rotas) deste arquivo. No preview do PR, abra a rota nova direto pelo endereço e recarregue a página: ela deve abrir, e não cair na 404. Depois da subida para `prod`, repita em https://cafebugado.com.br.
+7. Atualize a tabela de [Rotas](#rotas) deste arquivo. No preview do PR, abra a rota nova direto pelo endereço e recarregue a página: ela deve abrir, e não cair na 404. Depois da subida para `main`, repita em https://cafebugado.com.br.
 
 ---
 

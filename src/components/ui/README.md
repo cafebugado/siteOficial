@@ -262,7 +262,7 @@ Se o card for usado em outra tela, mova-o para esta pasta e importe nas duas, em
 
 ## Revisão e publicação
 
-O caminho de `dev` até `prod` (PR, aprovação e merge commit) está no README, em [Subida para produção](../../../README.md#subida-para-produção), e o que conferir no visual está no [STYLE_GUIDE](../../../STYLE_GUIDE.md#revisão-visual-e-publicação). O que muda para os componentes: uma alteração aqui aparece em várias telas de uma vez. No preview do PR, e de novo em https://cafebugado.com.br depois da subida, confira todas as telas que usam o que mudou:
+O caminho de `develop` até `main` (PR, aprovação e merge commit) está no README, em [Publicação](../../../README.md#publicação), e o que conferir no visual está no [STYLE_GUIDE](../../../STYLE_GUIDE.md#revisão-visual-e-publicação). O que muda para os componentes: uma alteração aqui aparece em várias telas de uma vez. No preview do PR, e de novo em https://cafebugado.com.br depois da subida, confira todas as telas que usam o que mudou:
 
 | Se mudar | Confira |
 |---|---|
