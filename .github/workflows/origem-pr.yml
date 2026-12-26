@@ -1,0 +1,27 @@
+name: Origem do PR
+
+# A main só recebe PRs da branch develop deste repositório.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions: {}
+
+jobs:
+  origem:
+    name: Origem do PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confere se o PR vem da develop
+        env:
+          ORIGEM: ${{ github.head_ref }}
+          REPO_ORIGEM: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ "$ORIGEM" = "develop" ] && [ "$REPO_ORIGEM" = "$GITHUB_REPOSITORY" ]; then
+            echo "PR vindo da develop."
+          else
+            echo "::error::A main só recebe PRs da develop. Mude o destino deste PR para a develop."
+            exit 1
+          fi

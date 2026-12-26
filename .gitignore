@@ -33,3 +33,9 @@ coverage/
 # Local build caches
 .cache/
 
+
+# O projeto usa pnpm
+package-lock.json
+yarn.lock
+bun.lock
+bun.lockb
